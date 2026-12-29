@@ -1,0 +1,20 @@
+name: Publish Tourbillon 1.0.0
+on:
+  push:
+    branches: ['release/tourbillon-v1.0.0']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Release the original self-contained clock
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: Xenoah/phys-sim
+        run: |
+          set -euo pipefail
+          gh api -H "Accept: application/vnd.github.raw+json" "repos/Xenoah/phys-sim/contents/tourbillon/index.html?ref=444993eb5f9bf758dca31f91dd388261a56bf97d" > index.html
+          test "$(git hash-object --no-filters index.html)" = "2a6f634088f031e0d88421c115cbb8ad3576308e"
+          gh release create tourbillon-v1.0.0 index.html --target 444993eb5f9bf758dca31f91dd388261a56bf97d --title '時計台のトゥールビヨン v1.0.0' --notes '時計台シミュレーターの初回公開版です。毎秒4振動の脱進機、正時・半時の時報、毎時45分の巻き上げを収録しています。添付の index.html はブラウザで単体実行できます。'
