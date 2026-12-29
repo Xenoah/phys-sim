@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d11">
+  <title>物理の展示室 | Xenoah</title>
+  <meta name="description" content="鐘を撞き、時計の機構をのぞく。音や動きのしくみをブラウザで体験できる、Xenoahの物理シミュレーション作品集。">
+  <link rel="canonical" href="https://xenoah.github.io/phys-sim/">
+  <meta property="og:title" content="物理の展示室 | Xenoah">
+  <meta property="og:description" content="鐘の余韻から、機械時計の鼓動まで。手を動かして楽しむ物理シミュレーション作品集。">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:url" content="https://xenoah.github.io/phys-sim/">
+  <meta property="og:image" content="https://xenoah.github.io/phys-sim/gallery/cradle.webp">
+  <meta property="og:image:alt" content="真鍮の球を吊るしたニュートンのゆりかごのCG">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='8' fill='%23090d11'/%3E%3Cg fill='none' stroke='%23e4c48e' stroke-width='2'%3E%3Cellipse cx='24' cy='24' rx='22' ry='8' transform='rotate(45 24 24)'/%3E%3Cellipse cx='24' cy='24' rx='22' ry='8' transform='rotate(-45 24 24)'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='4' fill='%23e4c48e'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #090d11;
+      --paper: #f5f0e6;
+      --brass: #dfc18c;
+      --rule: rgba(229,204,159,.22);
+      --serif: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif CJK JP", "Noto Serif JP", "MS PMincho", serif;
+      --roman: "Times New Roman", Times, "Liberation Serif", serif;
+      --gutter: max(7vw, (100vw - 1320px)/2);
+      --hero: clamp(425px, 35.5vw, 538px);
+    }
+    * { box-sizing: border-box }
+    html { scroll-behavior: smooth }
+    body, h1, h2, h3, p, ol, figure { margin: 0 }
+    body {
+      color: var(--paper);
+      background: var(--ink);
+      font: 16px/1.8 "Hiragino Sans", "Yu Gothic", YuGothic, "Noto Sans CJK JP", Meiryo, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    :focus-visible { outline: 2px solid var(--brass); outline-offset: 5px }
+    ::selection { background: #ead1a1; color: #111 }
+    button, a { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent }
+    a { text-decoration: none }
+    button { background: none; padding: 0; border: 0; letter-spacing: inherit }
+    img, svg { display: block }
+    svg { fill: none; stroke: currentColor; stroke-width: 1.4 }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.45 }
+    .wrap { margin-inline: var(--gutter) }
+    .caps { font: 12px/1.4 var(--roman); letter-spacing: .24em; text-transform: uppercase; color: var(--brass) }
+    .mark { color: var(--brass); width: 46px; height: 46px; stroke-width: 1.25 }
+    .brand { display: inline-flex; align-items: center; gap: 14px; font: 25px/1 var(--roman); letter-spacing: .18em }
+    .mast, .nav, .repo, .foot, .collection-title, .enter, .launch, .credits { display: flex; align-items: center }
+    .mast, .foot, .credits { justify-content: space-between }
+    .mast { min-height: 84px }
+    .nav { gap: clamp(28px,3.4vw,54px); font: 14px/1.5 var(--serif); letter-spacing: .1em }
+    .nav > * { display: inline-flex; align-items: center; min-height: 44px; position: relative; transition: color .3s }
+    .repo { font: 16px/1.4 var(--roman); letter-spacing: .05em; gap: 10px }
+    .repo svg { color: var(--brass); width: 16px; height: 16px }
+    .nav .repo::before { content: ""; height: 17px; width: 1px; position: absolute; left: calc(-1 * clamp(14px,1.7vw,27px)); background: var(--rule) }
+    .nav > :not(.repo)::after {
+      content: ""; position: absolute; inset: auto 0 5px; height: 1px; background: var(--brass);
+      transform: scaleX(0); transform-origin: left; transition: transform .35s;
+    }
+    .nav > :hover, .repo:hover, .top:hover { color: var(--brass) }
+    .nav > :hover::after { transform: scaleX(1) }
+    .hero {
+      isolation: isolate; position: relative; overflow: hidden;
+      border-block: 1px solid var(--rule);
+      background: radial-gradient(ellipse at 17% 40%,#10171c 0,transparent 68%), #070b0e;
+    }
+    .hero-inner { position: relative; min-height: var(--hero); display: flex; align-items: center }
+    .lead { position: relative; z-index: 1; padding-block: 58px }
+    .eyebrow { display: flex; align-items: center; gap: 18px; font-size: clamp(12px, .95vw, 15px); letter-spacing: .26em }
+    .eyebrow::before { content: ""; height: 1px; width: 43px; background: var(--brass) }
+    h1 { margin: 21px 0 21px -.055em; font-size: clamp(48px, 5.05vw, 77px); letter-spacing: .105em; line-height: 1.35 }
+    .intro { font: clamp(15px,1.18vw,18px)/2.05 var(--serif); letter-spacing: .09em; color: #d4d4ce }
+    .enter {
+      width: fit-content; min-height: 48px; gap: 17px; margin-top: clamp(32px,2.85vw,48px);
+      color: var(--brass); font: 15px/1.4 var(--serif); letter-spacing: .16em;
+    }
+    .disc {
+      display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+      border: 1px solid #c7a875ad; transition: background .4s, color .4s;
+    }
+    .disc svg { height: 21px; width: 21px; stroke-width: 1.25; transition: transform .4s }
+    .enter:hover .disc { color: var(--ink); background: var(--brass) }
+    .enter:hover svg { transform: translateY(2px) }
+    .instrument {
+      width: min(64.5vw, 980px); height: 100%; position: absolute; top: 0; right: max(-7vw, -106px);
+      pointer-events: none; user-select: none;
+    }
+    .plate, .plate img, .diagram { position: absolute; width: 100%; height: 100%; top: 0; left: 0 }
+    .plate {
+      mask-image: linear-gradient(90deg, transparent, #000 11%, #000 94%, transparent 100%);
+      background: #05090c;
+    }
+    .plate img { object-fit: cover; object-position: 50% 100% }
+    .plate::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(0deg, #070b0e 0%, #070b0e66 11%, transparent 27%),
+                  radial-gradient(ellipse at 38% 35%, #13202965, transparent 58%);
+    }
+    .diagram { color: #f1ce8e; stroke-width: 1; opacity: .8 }
+    .instrument figcaption {
+      position: absolute; right: min(7vw,106px); bottom: 5.2%;
+      display: flex; align-items: center; gap: 14px; color: #dac49d;
+      font: italic 14px/1.5 var(--roman); letter-spacing: .06em;
+    }
+    .instrument figcaption::before { content: ""; height: 1px; width: 30px; background: currentColor; opacity: .55 }
+    #collection { padding-block: clamp(48px,3.75vw,70px) clamp(76px,7vw,108px) }
+    .collection-title { gap: 24px; margin-bottom: 32px }
+    h2 { font-size: clamp(28px,2.3vw,38px); letter-spacing: .14em }
+    .collection-title .caps { margin-top: 5px }
+    .rule { flex: 1; border-top: 1px solid var(--rule); position: relative }
+    .rule::after { content: ""; position: absolute; width: 5px; height: 5px; background: #cab181; transform: translateY(-55%) rotate(45deg); right: 1px }
+    .works {
+      list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 64px clamp(28px,2.7vw,54px); counter-reset: exhibit;
+    }
+    .work { display: flex; flex-direction: column; height: 100%; counter-increment: exhibit }
+    .scene { flex: none; width: 100%; position: relative; overflow: hidden; aspect-ratio: 2; background: #151b22 }
+    .scene img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s cubic-bezier(.23,.66,.41,1), filter .6s; filter: brightness(.84) saturate(.85) }
+    .scene::before {
+      content: "Nº  " counter(exhibit, decimal-leading-zero);
+      position: absolute; left: 5%; top: 8%; z-index: 1; color: #f5e3c1;
+      font: 17px/1.5 var(--roman); letter-spacing: .1em; text-shadow: 0 2px 6px black;
+    }
+    .scene::after {
+      content: ""; position: absolute; inset: 0; border: 1px solid #e5cc9f36;
+      background: radial-gradient(ellipse 54% 72% at top left,#03060ae6,transparent),
+        linear-gradient(0deg,#040b144d,transparent 36%); transition: border-color .45s;
+    }
+    .category { display: flex; align-items: center; gap: 12px; margin: 26px 0 10px; color: var(--brass); font-size: 13px; letter-spacing: .13em }
+    .category svg { width: 21px; height: 21px }
+    h3 { font-size: clamp(24px,2.05vw,34px); letter-spacing: .08em; transition: color .35s }
+    .summary { margin: 13px 0 22px; max-width: 38em; font-size: 15px; line-height: 2; letter-spacing: .045em; color: #c4cacf; line-break: strict }
+    .launch { margin-top: auto; gap: 20px; width: fit-content; color: var(--brass); font: 16px/1.6 var(--serif); letter-spacing: .13em; padding-block: 5px }
+    .launch svg { width: 38px; height: 14px; stroke-width: 1.15; transition: transform .4s }
+    .work:is(:hover,:focus-visible) .launch svg { transform: translateX(7px) }
+    .work:is(:hover,:focus-visible) h3 { color: var(--brass) }
+    .work:is(:hover,:focus-visible) .scene img { transform: scale(1.045); filter: none }
+    .work:is(:hover,:focus-visible) .scene::after { border-color: #dfc18cb3 }
+    footer { border-top: 1px solid var(--rule) }
+    .foot { padding-block: 35px; gap: 22px }
+    .credits { gap: 34px; color: #bac0c2; font: 14px/1.5 var(--roman); letter-spacing: .08em }
+    .credits .repo { font-size: 15px }
+    .top { color: var(--brass); display: flex; align-items: center; gap: 12px; font: 13px/1.5 var(--serif); letter-spacing: .1em; min-height: 44px }
+    .top svg { transform: rotate(180deg); width: 20px; height: 20px }
+    body:has(dialog[open]) { overflow: hidden }
+    dialog {
+      background: #10161b; border: 1px solid #99815a; color: var(--paper);
+      width: min(91%, 550px); max-height: 90dvh; padding: clamp(26px, 5vw, 50px);
+    }
+    dialog::backdrop { background: #020508cf; backdrop-filter: blur(5px) }
+    dialog h2 { font-size: 27px; letter-spacing: .05em; margin: 12px 0 22px }
+    dialog p:not(.caps) { color: #d5d8d6; font-size: 15px; margin-bottom: 16px; line-height: 2 }
+    dialog .repo { color: var(--brass); width: fit-content; padding-block: 8px }
+    .close { position: absolute; width: 46px; height: 46px; right: 9px; top: 9px; display: grid; place-items: center; color: var(--brass) }
+    .close:hover { color: var(--paper) }
+    [hidden] { display: none }
+    @media (max-width: 1150px) {
+      :root { --gutter: 5.5vw; --hero: 37vw }
+      .mast { min-height: 76px }
+      .instrument { width: 64vw; right: -6.4vw }
+      .instrument figcaption { right: 6.4vw }
+      .lead { padding-block: 48px }
+      h1 { font-size: 5.1vw }
+      .intro { letter-spacing: .045em; font-size: clamp(14px,1.39vw,16px) }
+      .enter { margin-top: 28px }
+    }
+    @media (min-width: 761px) and (max-width: 1000px) {
+      .instrument { width: 62vw; height: 36vw; top: auto; bottom: 0 }
+      .plate { mask-image: linear-gradient(90deg,transparent,#000 12%,#000 94%,transparent),linear-gradient(transparent,#000 22%); mask-composite: intersect }
+      .lead { padding-block: 42px }
+      .eyebrow { font-size: 11px; gap: 12px }
+      .eyebrow::before { width: 28px }
+      .intro { font-size: 14px; letter-spacing: .015em }
+      .summary { font-size: 14px }
+      .instrument figcaption { font-size: 12px }
+    }
+    @media (max-width: 760px) {
+      :root { --gutter: 6.4vw }
+      .mast { min-height: 67px }
+      .brand { font-size: 20px; gap: 10px; letter-spacing: .135em }
+      .mark { width: 36px; height: 36px }
+      .nav { font-size: 13px; gap: 20px; letter-spacing: .05em }
+      .nav .repo { display: none }
+      .hero-inner { flex-direction: column; align-items: start }
+      .lead { padding-block: 43px 0 }
+      h1 { margin-block: 16px 13px; font-size: clamp(36px, 10.7vw, 56px); letter-spacing: .09em }
+      .intro { font-size: clamp(14px, 3.8vw, 17px); line-height: 1.95 }
+      .eyebrow { gap: 14px; font-size: 11px; letter-spacing: .225em }
+      .eyebrow::before { width: 34px }
+      .enter { margin-top: 19px; gap: 12px; font-size: 14px }
+      .disc { width: 37px; height: 37px }
+      .disc svg { width: 19px; height: 19px }
+      .instrument { position: relative; inset: auto; width: 100vw; margin: -5px 0 0 calc(-1 * var(--gutter)); height: auto; aspect-ratio: 1100/638 }
+      .plate { mask-image: linear-gradient(transparent 3%, #000 28%) }
+      .plate::after { background: linear-gradient(transparent 76%,#070b0e) }
+      .instrument figcaption { font-size: 12px; bottom: 5%; gap: 10px; right: var(--gutter) }
+      .instrument figcaption::before { width: 23px }
+      .works { grid-template-columns: minmax(0,1fr); gap: 42px }
+      #collection { padding-block: 38px 56px }
+      .collection-title { gap: 15px; margin-bottom: 23px }
+      .collection-title .caps { font-size: 11px; letter-spacing: .16em }
+      h2 { font-size: 25px; letter-spacing: .1em }
+      h3 { font-size: clamp(21px,5.6vw,27px); letter-spacing: .05em }
+      .category { margin: 18px 0 7px; font-size: 12px; gap: 9px }
+      .summary { font-size: 14px; margin: 11px 0 13px; letter-spacing: .035em; line-height: 1.95 }
+      .scene { aspect-ratio: 1.86 }
+      .scene::before { font-size: 15px }
+      .launch { font-size: 14px }
+      .foot { padding-block: 21px; gap: 10px }
+      .credits { gap: 18px; font-size: 13px }
+      .credits .repo { font-size: 14px }
+      .repo, .top { gap: 6px }
+      .top { font-size: 12px }
+    }
+    @media (max-width: 480px) {
+      .nav { gap: 17px }
+      .nav .long { display: none }
+      .brand { font-size: 18px; gap: 8px }
+      .mark { width: 33px; height: 33px }
+    }
+    @media (max-width: 365px) {
+      .brand { font-size: 16px }
+      .nav { gap: 12px; font-size: 12px }
+      .intro { font-size: 13px }
+      .credits { gap: 13px }
+      .top { letter-spacing: 0 }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto }
+      *, *::before, *::after { transition: none !important }
+      .work:is(:hover,:focus-visible) .scene img { transform: none }
+    }
+  </style>
+</head>
+<body id="top">
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    <defs>
+      <symbol id="orbital" viewBox="0 0 50 50">
+        <circle cx="25" cy="25" r="20.5" opacity=".48" stroke-width=".85"/>
+        <ellipse cx="25" cy="25" rx="27" ry="8.4" transform="rotate(-45 25 25)"/>
+        <ellipse cx="25" cy="25" rx="27" ry="8.4" transform="rotate(45 25 25)"/>
+        <path fill="currentColor" stroke="none" d="M25 16Q26 24 32 25Q26 26 25 34Q24 26 18 25Q24 24 25 16"/>
+        <circle cx="39" cy="11" r="2.2" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+      <symbol id="out" viewBox="0 0 20 20"><path d="M3 17 17 3M5 3h12v12"/></symbol>
+      <symbol id="forward" viewBox="0 0 40 14"><path d="M0 8h38L30 1"/></symbol>
+    </defs>
+  </svg>
+  <header class="mast wrap">
+    <a href="#top" class="brand" aria-label="Xenoah トップへ">
+      <svg class="mark" aria-hidden="true"><use href="#orbital"/></svg>XENOAH
+    </a>
+    <nav class="nav" aria-label="メイン">
+      <a href="#collection">展示作品</a>
+      <button type="button" aria-haspopup="dialog" aria-controls="about" id="about-link" hidden><span class="long">展示室の</span><span>ご案内</span></button>
+      <a class="repo" href="https://github.com/Xenoah/phys-sim" aria-label="GitHubでソースコードを見る">GitHub<svg aria-hidden="true"><use href="#out"/></svg></a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-inner wrap">
+        <div class="lead">
+          <p class="eyebrow caps" lang="en">Interactive Physics</p>
+          <h1 id="title">物理の展示室</h1>
+          <p class="intro">鐘の余韻から、機械時計の鼓動まで。<br>触れて楽しむ、物理シミュレーション。</p>
+          <a class="enter" href="#collection">
+            <span class="disc"><svg aria-hidden="true"><use href="#down"/></svg></span>展示を見る
+          </a>
+        </div>
+        <figure class="instrument">
+          <div class="plate">
+            <img src="gallery/cradle.webp" alt="真鍮の球を吊るしたニュートンのゆりかごのCG" width="1870" height="1085" fetchpriority="high">
+            <svg class="diagram" aria-hidden="true" viewBox="0 0 1100 638" preserveAspectRatio="xMidYMax slice">
+              <path d="M708 403 Q820 390 914 324" stroke-dasharray="3 6"/>
+              <path d="M697 55 702 404" stroke-width=".8" stroke-dasharray="4 7" opacity=".72"/>
+              <circle cx="702" cy="405" r="4" stroke="none" fill="currentColor"/>
+              <path d="M698 157Q749 153 790 117" stroke-width="1.25"/>
+              <text x="737" y="125" fill="currentColor" stroke="none" font-size="24" font-family="Times New Roman,serif" font-style="italic">θ</text>
+            </svg>
+          </div>
+          <figcaption lang="en">Newton’s Cradle</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="collection" class="wrap" aria-labelledby="collection-name">
+      <div class="collection-title">
+        <h2 id="collection-name">展示作品</h2>
+        <span class="caps" lang="en">Collection</span>
+        <span class="rule" aria-hidden="true"></span>
+      </div>
+      <!-- 展示データ。作品ごとに li を複製し、リンク、実画面、分類、作品名、紹介文を設定します。
+           掲載順が展示順です。番号は CSS のカウンターで自動的に付きます。 -->
+      <ol class="works" role="list">
+        <li>
+          <a class="work" href="./joya-no-kane/">
+            <div class="scene"><img src="gallery/bell.webp" width="1310" height="655" alt="除夜の鐘の画面。月夜の雪山を背にした梵鐘と撞木"></div>
+            <p class="category">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m4-7v10m4-15v20m4-17v14m4-11v8m4-6v4"/></svg>
+              振り子と音響
+            </p>
+            <h3>除夜の鐘</h3>
+            <p class="summary">雪の鐘楼で綱を引き、撞木を放つ。鐘の厚みを変えて、音の高さや山にこだまする余韻を聴き比べてみましょう。</p>
+            <span class="launch">体験する<svg aria-hidden="true"><use href="#forward"/></svg></span>
+          </a>
+        </li>
+        <li>
+          <a class="work" href="./tourbillon/">
+            <div class="scene"><img src="gallery/clock.webp" width="878" height="439" alt="時計台のトゥールビヨンの画面。かごの軸と歯車の拡大図"></div>
+            <p class="category">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4"/><path d="M12 0v3.5m0 17V24M0 12h3.5m17 0H24M3.5 3.5 6 6m12 12 2.5 2.5m0-17L18 6M6 18l-2.5 2.5M12 3.5v5m-7.4 7.8 4.5-2.6m10.3 2.6-4.5-2.6"/></svg>
+              機械時計と力学
+            </p>
+            <h3>時計台のトゥールビヨン</h3>
+            <p class="summary">一分で一周するかごの中で、テンプが往復する。時計の機構を拡大し、速度を落として歯車の動きを追ってみましょう。</p>
+            <span class="launch">体験する<svg aria-hidden="true"><use href="#forward"/></svg></span>
+          </a>
+        </li>
+      </ol>
+    </section>
+  </main>
+  <footer>
+    <div class="foot wrap">
+      <div class="credits">
+        <span>© Xenoah</span>
+        <a class="repo" href="https://github.com/Xenoah/phys-sim" aria-label="GitHubでソースコードを見る">GitHub<svg aria-hidden="true"><use href="#out"/></svg></a>
+      </div>
+      <a href="#top" class="top">上に戻る<svg aria-hidden="true"><use href="#down"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="about" aria-labelledby="about-title">
+    <form method="dialog">
+      <button class="close" aria-label="閉じる" autofocus>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 16 16M4 20 20 4"/></svg>
+      </button>
+    </form>
+    <p class="caps" lang="en">About</p>
+    <h2 id="about-title">展示室のご案内</h2>
+    <p>「物理の展示室」は、Xenoah が制作した物理シミュレーションの作品集です。気になる作品を選ぶと、ブラウザでそのまま体験できます。</p>
+    <p>鐘を撞くと音が鳴ります。最初は音量を控えめにしてお楽しみください。機械時計の立体表示には WebGL 2 が必要です。</p>
+    <p>表紙はニュートンのゆりかごを描いた CG です。作品一覧の画像には、実際の操作画面の一部を使用しています。</p>
+    <a class="repo" href="https://github.com/Xenoah/phys-sim">GitHub でソースコードを見る<svg aria-hidden="true"><use href="#out"/></svg></a>
+  </dialog>
+  <script>
+    const about = document.querySelector('#about');
+    const trigger = document.querySelector('#about-link');
+    if (typeof about.showModal === 'function') {
+      trigger.hidden = false;
+      trigger.addEventListener('click', () => about.showModal());
+      about.addEventListener('click', (event) => {
+        if (event.target !== about) return;
+        const box = about.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right ||
+            event.clientY < box.top || event.clientY > box.bottom) about.close();
+      });
+    }
+  </script>
+</body>
+</html>
