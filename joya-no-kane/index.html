@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b1019">
+<title>除夜の鐘 ｜ 雪夜の鐘楼</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Ccircle cx='30' cy='30' r='28' fill='%23131b26' stroke='%23ebc582' stroke-width='2'/%3E%3Cpath d='M15 44 Q21 39 21 21 Q30 12 39 21 Q39 39 45 44Z M25 17 Q30 5 35 17M18 37H42' fill='none' stroke='%23ebc582' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="hall.webp"><link rel="preload" as="image" href="bell.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+<defs>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15.5 8.2a5.1 5.1 0 0 1 0 7.6M18.4 5a9.3 9.3 0 0 1 0 14"/></symbol>
+<symbol id="i-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M9.4 4.3 10 2h4l.6 2.3 1.8.8 2.1-1.2 2.1 2.5-.8 2.3.6 1.6 2.1.6v3l-2.2.7-.7 1.6 1 2-2.4 2.3-2-1.1-1.7.7-.7 2H10l-.7-2-1.8-.8-2 1-2.2-2.4 1-2-.7-1.6-2.1-.8v-3l2.2-.7.7-1.7-1-2 2.4-2.2 1.9 1.1z"/><circle cx="12" cy="12" r="3.65"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><path d="M7.8 7.6A4.1 4.1 0 0 1 12 4c2.8 0 4.3 1.5 4.3 3.8 0 3.8-4.3 3.6-4.3 7"/><circle cx="12" cy="19.2" r=".65" fill="currentColor"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><g transform="rotate(14 12 12)"><rect x="7.2" y="3" width="9.6" height="18" rx="1.9"/><path d="M11 18.2h2M4.3 8a10 10 0 0 0 0 8M1.9 6a16 16 0 0 0 0 12M19.7 8a10 10 0 0 1 0 8m2.4-10a16 16 0 0 1 0 12"/></g></symbol>
+<symbol id="i-rope" viewBox="0 0 28 28"><path d="M11 2v7m6-7v7M11 3l6 3m-6 0 6 3M9 10c-2.3-.1-4.4 1.4-4.4 3.2 0 1.1.4 1.9 1.9 2.8-1.6 1.3-1.4 3.9.3 4.9 1.6.9 3.1.5 4.2-.7m6 0c1.2 1.1 2.4 1.7 4.2.6 1.5-1 2.1-3.6.2-4.9 1.5-.7 2.3-2.6 1.4-4.2-.8-1.4-2-1.9-3.8-1.7M9.3 15.8c-3-4 1.8-8.8 5.7-6.2l3.8 3.3m.3 2.7c2.6 3.2-1.2 7.5-4.8 5.6l-5.9-5.6M15.8 14l-4.2 4.2m-2 2.1-1 1M12.4 12.6l-2 2M18.5 10.2l-2.6 2.6M11 22v4m6-4v4m-3-3v3"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6m-6 0a9 9 0 1 1 1 7"/></symbol>
+</defs>
+</svg>
+<main id="game">
+  <div id="environment"></div><canvas id="scene" aria-label="雪の降る鐘楼。手前に引いて保持し、離すか前へ押し出します。"></canvas>
+  <div class="shade"></div>
+  <header>
+    <div class="title"><h1>除夜の鐘</h1><span class="seal">響</span></div>
+    <nav>
+      <button class="round" id="sound" title="消音" aria-label="消音"><svg><use href="#i-sound"/></svg></button>
+      <button class="round" id="help" title="遊び方" aria-label="遊び方"><svg><use href="#i-help"/></svg></button>
+      <button class="round" id="settings" title="設定" aria-label="設定"><svg><use href="#i-gear"/></svg></button>
+    </nav>
+  </header>
+  <aside id="lab" hidden aria-label="物理実験">
+    <div class="labCase">
+      <div class="labTitle"><span>物理実験</span><button id="trial">試験打撃</button><button id="tune">物理設定</button></div>
+      <div id="layers" aria-label="重ねて表示">
+        <label><input id="viewForce" type="checkbox"><span>ベクトル</span></label>
+        <label><input id="viewRope" type="checkbox"><span>張力</span></label>
+        <label><input id="viewShock" type="checkbox"><span>衝撃</span></label>
+        <label><input id="viewSound" type="checkbox"><span>音波</span></label>
+      </div>
+      <div class="meterRow"><span>合モーメント</span><output id="net">0 N·m</output></div>
+      <div class="meterRow"><span id="forceLabel">引き綱</span><output id="newton">0 N</output><span>吊り綱 1 本</span><output id="support">— N</output></div>
+      <div class="meterRow full"><span>衝突速度</span><output id="speed">— m/s</output><span>力積</span><output id="impulse">— N·s</output></div>
+      <div class="meterRow full"><span>衝突エネルギー</span><output id="joule">— J</output><span>音量差</span><output id="level">— dB</output></div>
+      <div class="meterRow"><span>基音</span><output id="pitch"></output><span>鐘の傾き</span><output id="tilt"></output></div>
+      <div id="scaleKey"><span id="scaleTitle">張力</span><i></i><span id="scaleMax">1 kN</span></div>
+    </div>
+    <canvas id="waveMap" aria-label="山での反射。水色は往路、金は反射波" width="1408" height="624"></canvas>
+  </aside>
+  <div id="flash" role="status"></div>
+  <footer>
+   <div id="counter">
+     <button id="mode" aria-label="モードを選択"><span>除夜の鐘</span><svg><use href="#i-chev"/></svg></button>
+     <div class="count" aria-live="polite"><b id="number">0</b><span id="target"><i>/</i>108</span><span id="unit">回</span></div>
+   </div>
+   <div class="command">
+     <div id="power"><span>振り幅</span><div id="track"><i></i><b></b></div><output id="percent">0%</output></div>
+     <div class="actions">
+       <button id="pull" class="primary" aria-pressed="false" aria-describedby="hint" aria-keyshortcuts="Space"><span class="charge"></span><svg aria-hidden="true"><use href="#i-rope"/></svg><span id="do">綱を引く</span></button>
+       <button id="push" class="primary" aria-keyshortcuts="ArrowUp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 10 7-7 7 7M5 18l7-7 7 7M12 11v10"/></svg>押し出す</button>
+     </div>
+     <div id="hint">押している間だけ力を加えます</div>
+   </div>
+   <div class="hand">
+     <button id="motion" aria-pressed="false"><svg><use href="#i-phone"/></svg><span>スマホで振る</span></button>
+   </div>
+  </footer>
+</main>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="head"><h2 id="sheetTitle"></h2><button id="close" class="round" aria-label="閉じる"><svg><use href="#i-close"/></svg></button></div>
+  <section id="modes" hidden>
+   <button data-mode="joya"><span>除夜の鐘<small>百八回、心静かに撞く</small></span><svg><use href="#i-check"/></svg></button>
+   <button data-mode="free"><span>自由撞き<small>回数を気にせず響きを楽しむ</small></span><svg><use href="#i-check"/></svg></button>
+   <button data-mode="lab"><span>物理実験<small>張力・モーメント・衝撃波・山の反響を見る</small></span><svg><use href="#i-check"/></svg></button>
+   <button id="reset" class="minor"><svg><use href="#i-reset"/></svg>このモードの回数をリセット</button>
+  </section>
+  <section id="instructions" hidden>
+    <h3>綱をつかむ</h3>
+    <p>画面を押したまま、下または右へドラッグすると引き、上または左へ動かすと押します。「引き切り」が出るまで待つと最大まで引けます。つかんだまま何度でも切り返せます。離すと自由に揺れます。</p>
+    <h3>ボタンで押し引きする</h3>
+    <p>押している間だけ力がかかります。「綱を引く」を押し続けると手前で支えます。そのまま「押し出す」に指を滑らせて切り替えられます。金色の合図はタイミングの目安です。押し出しだけでも、往復に合わせて勢いを足せます。</p>
+    <p>スペースまたは ↓ を押して引き、↑ で押し出します。キーを離すと解放します。</p>
+    <h3>スマホで振る</h3>
+    <p>「スマホで振る」を押して静止。端末を胸元へ引いて止めると保持し、前に振ると押し出します。</p>
+    <h3>撞木の跳ね上がり</h3>
+    <p>衝突前に手を離し、押し引きせずに鐘に当ててください。反発で吊り綱が緩み、撞木が浮いてから綱が張り直します。押し引き中は手で支えるため、綱に沿って反発します。</p>
+    <h3>物理実験</h3>
+    <p>左下のモードから選べます。「試験打撃」は手を離した状態で指定速度で撞きます。操作を再開するまで、跳ね返りによる再衝突も回数に含めません。物理設定で外径・肉厚・速度を調整できます。音は寸法から計算するか、周波数を指定して固定できます。鐘の質量は青銅の体積から自動計算します。打撃後の「接触と反発」では、時刻を動かして力と速度を調べられます。</p>
+    <h3>響きを聴く</h3>
+    <p>振り幅の中央の目盛りが鐘に届く目安の 100 %、右端が 200 % です。減衰を見越して 100% を少し超えると、深い音が鳴ります。和音と、音がゆっくり強弱を繰り返す「うなり」は設定で変えられます。低音にはイヤホンがおすすめです。</p>
+    <p class="note">振動とモーションは対応するブラウザで使えます。周囲に十分な空間を取り、小さな動きで遊んでください。</p>
+  </section>
+  <section id="options" hidden>
+    <h3>鐘の音</h3>
+    <label>音量 <output id="volOut"></output><input type="range" min="0" max="100" id="vol"></label>
+    <label>和音 <select id="chord"><option value="minor">短和音</option><option value="open">五度と九度</option><option value="major">長和音</option></select></label>
+    <div id="tuningBox">
+      <div class="tuningModes" role="group" aria-label="音の決め方">
+        <button id="bySize" aria-pressed="true">寸法から計算</button>
+        <button id="byHz" aria-pressed="false">周波数を指定</button>
+      </div>
+      <div id="tuned" aria-label="次の打撃の音">
+        <span>基音<output id="tunedRoot"></output></span>
+        <span>うなり<output id="tunedBeat"></output></span>
+        <span>余韻<output id="tunedTail"></output></span>
+      </div>
+      <div id="manualTone" hidden>
+        <div class="hzEntry"><label for="root">基音</label><span><input type="number" inputmode="decimal" aria-label="基音の周波数（Hz）" min="20" max="300" step="0.1" id="hzInput"> Hz</span></div>
+        <input type="range" min="20" max="300" step="0.1" id="root">
+        <label>うなり <output id="beatOut"></output><input type="range" min="0.2" max="2" step=".05" id="beat"></label>
+        <label>余韻の長さ <output id="tailOut"></output><input id="tail" type="range" min="60" max="180" step="5"></label>
+      </div>
+      <div class="extra" id="tuningNote"></div>
+    </div>
+    <div id="experiment" hidden>
+      <h3>鐘の寸法</h3>
+      <div id="specimen">
+        <svg viewBox="0 0 106 110" aria-label="梵鐘の断面図" role="img">
+          <defs><linearGradient id="alloy" x2="1" y2="1"><stop stop-color="#ffe8aa"/><stop offset=".43" stop-color="#b5793c"/><stop offset="1" stop-color="#ffe8aa"/></linearGradient></defs>
+          <path id="cutaway" fill="url(#alloy)" stroke="#fce3a6" stroke-width=".7"/>
+          <path d="M53 2V106" stroke-dasharray="3 3" stroke="#97b0cc" stroke-width=".7"/>
+          <path id="dimLine" stroke="#7fded7" stroke-width="1.2"/>
+        </svg>
+        <div><div>鐘の質量 <small>CuSn20</small></div>
+          <output id="bellMassOut"></output>
+          <div id="heightOut"></div><div id="volumeOut"></div>
+        </div>
+      </div>
+      <label>鐘の外径 <output id="diameterOut"></output><input type="range" min=".9" max="1.8" step=".01" id="diameter"></label>
+      <label>鐘の肉厚 <output id="thicknessOut"></output><input type="range" min="20" max="60" step="1" id="thickness"></label>
+      <div id="geometryPitch" class="extra"></div>
+      <label>撞木の質量 <output id="massOut"></output><input type="range" min="35" max="155" step="5" id="mass"></label>
+      <label>試験の衝突速度 <output id="testSpeedOut"></output><input type="range" min=".3" max="3" step=".1" id="testSpeed"></label>
+      <div id="projection" aria-label="試験打撃の予測">
+        <span>力積の予測<output id="predictJ"></output></span>
+        <span>最大傾き<output id="predictPhi"></output></span>
+        <span>音量差<output id="predictDb"></output></span>
+      </div>
+      <button id="testHere" class="minor">この条件で試験打撃</button>
+      <div id="contactPanel" hidden>
+       <h3>接触と反発 <small>直近の打撃</small></h3>
+       <div class="contactBox">
+        <div id="reboundSummary"></div>
+        <div class="curveKey"><span>接触力</span><span>圧縮量</span></div>
+        <svg viewBox="0 0 300 82" role="img" aria-label="打撃中の接触力と圧縮量の時間変化。それぞれの最大値を上端に表示">
+          <path d="M4 7H296M4 41H296M4 75H296" stroke="#7f9fb44f" stroke-width=".8" stroke-dasharray="3 3"/>
+          <path id="forceFill" fill="#ffd6841c" stroke="none"/>
+          <path id="forceCurve" stroke="#ffd684" stroke-width="2"/>
+          <path id="strainCurve" stroke="#60dfda" stroke-width="1.8"/>
+          <path id="timeCursor" stroke="#ffffff" stroke-width="1"/>
+          <circle id="forcePoint" r="3.2" fill="#ffd684" stroke="none"/>
+        </svg>
+        <label>接触後の時刻 <output id="cursorOut"></output><input type="range" min="0" max="1000" value="1000" step="1" id="inspect"/></label>
+        <div id="contactData"></div>
+        <small>法線速度は手前向きが正、鐘の奥向きが負。曲線の上端は各量の最大値です。</small>
+       </div>
+       <div class="contactBox" id="flightPanel" hidden>
+        <div id="jumpSummary"></div>
+        <div class="curveKey"><span>高さ</span><span>吊り綱の緩み</span></div>
+        <svg viewBox="0 0 300 88" role="img" aria-label="衝突から吊り綱が張るまでの高さと緩み。縦軸の縮尺は共通">
+          <path id="heightZero" stroke="#99acb9" stroke-width="1" stroke-dasharray="4 3"/>
+          <path id="riseCurve" stroke="#ffd684" stroke-width="2"/>
+          <path id="slackCurve" stroke="#60dfda" stroke-width="1.8"/>
+          <path id="airCursor" stroke="#fff" stroke-width="1"/>
+        </svg>
+        <label>衝突から <output id="airOut"></output><input type="range" min="0" max="1000" step="1" id="airTime"></label>
+        <div id="airReadout"></div>
+        <small>高さの基準は衝突位置です。綱が緩んでいる間の張力は 0 N です。</small>
+       </div>
+      </div>
+      <h3>吊り下げと操作</h3>
+      <label>吊り長さ <output id="lengthOut"></output><input type="range" min="1.4" max="2.9" step=".05" id="length"></label>
+      <label>引く力の上限（加速分） <output id="armForceOut"></output><input type="range" min="45" max="285" step="1" id="armForce"></label>
+      <div class="extra" id="period"></div>
+      <h3>鐘壁の伝播</h3>
+      <div class="extra" id="waveSpeed"></div>
+      <label>衝撃の表示速度<select id="slowdown"><option value="250">1/250 倍</option><option value="1000">1/1,000 倍</option><option value="2500">1/2,500 倍</option></select></label>
+      <div class="extra">鐘壁の色だけをスロー表示します。鐘の揺れ、音、山の反響は実時間で進みます。</div>
+      <h3>計測結果</h3>
+      <div class="readout" id="results"></div>
+      <details><summary>色と矢印・計算方法</summary>
+        <p>接触力は木と青銅の圧縮量と相対速度で決まり、鐘と撞木には逆向きに作用します。接触中は法線と腕の長さを固定しました。復元後の分離速度を衝突前の接近速度で割った値が反発係数です。</p>
+        <p>ドラッグ中は、重力と釣り合う力に加え、操作位置に近づくための力を加えます。引く力の上限は、ドラッグでは加速分に、ボタンでは保持に移るまでの引きに適用します。</p>
+        <p>手を離した打撃では、反発で吊り綱が緩むと、撞木は水平・鉛直の 2 方向に自由に動きます。綱が張り直す瞬間は綱に沿う速度を失い、直角方向の速度を保ちます。</p>
+        <p>青銅を等方性と仮定し、ヤング率 117 GPa、ポアソン比 0.34 を使用します。鐘壁では薄板の伸び波を近似し、胴の曲面上で差分計算します。曲げ振動による打鐘音とは別の、速い波の表示です。</p>
+        <p>水色の矢印は支持力、緑は引く力と押す力、黄は重力、白は速度です。支点の緑と黄の円弧は操作と重力のモーメント。中央の ⊙ は手前向き、⊗ は奥向き、○ はほぼゼロを示します。値は撞木の等価振り子に対する合モーメントです。</p>
+        <p>綱の色は各部の張力を 0〜1 kN で表します。吊り綱は左右均等に分担する想定です。衝撃の色は鐘面を伝わる波の局所エネルギーを初期最大値に対する dB で示します。撞座の高さで約 3 周分を表示します。温度を表すものではありません。</p>
+        <p>地形図の水色は音の往路、金は反射波です。表示時刻は直接音からの経過です。反響音量を 0 にすると反射表示も止まります。</p>
+        <p>試験の予測は静止した鐘を指定速度で撞いたときの最初の振れを計算しています。外形は相似形、肉厚は一定とします。外形から空洞を引いた体積と密度 8,640 kg/m³ から質量を求めます。装飾・吊り金具は除外します。寸法から計算する基音は肉厚に比例し、外径の二乗に反比例する近似です。余韻は基音が 60 dB 減衰する時間です。音量差の基準は外径 1.20 m・肉厚 30 mm の標準鐘に 75 kg の撞木を 1.5 m/s で当てたときの合成前の値です。実測音圧ではありません。</p>
+      </details>
+    </div>
+    <h3>山の反響</h3>
+    <label>立体音響 <input type="checkbox" id="spatial"></label>
+    <label>反響の音量 <output id="echoOut"></output><input type="range" id="echo" min="0" max="100"></label>
+    <label>外気温 <output id="tempOut"></output><input id="temp" type="range" min="-15" max="15" step="1"></label>
+    <div class="extra" id="paths"></div>
+    <h3>境内の環境音</h3>
+    <label>観衆のざわめき <input type="checkbox" id="crowd"></label>
+    <label>観衆の音量 <output id="crowdVolOut"></output><input type="range" min="0" max="100" id="crowdVol"></label>
+    <h3>操作</h3>
+    <label>センサー感度 <output id="senseOut"></output><input type="range" min=".6" max="3" step=".1" id="sense"></label>
+    <label>前後を反転<input id="reverse" type="checkbox"></label>
+    <label>手応えと余韻の振動<input id="vibration" type="checkbox"></label>
+    <div class="extra" id="buzzInfo"></div>
+    <label>雪を降らせる<input id="snow" type="checkbox"></label>
+    <button id="defaults" class="minor">初期設定に戻す</button>
+  </section>
+  <section id="complete" hidden><div class="medallion">満願</div><p>百八の鐘が鳴り終わりました。<br>最後の一音が消えるまで、ごゆっくり。</p><button class="primary" id="again">もう一度撞く</button><button class="minor" id="continue">自由撞きに移る</button></section>
+  <section id="confirm" hidden><p id="resetText"></p><button class="primary" id="yes">リセットする</button><button class="minor" id="no">キャンセル</button></section>
+</dialog>
+<script src="physics.js"></script><script src="mountains.js"></script><script src="sound.js"></script><script src="depth.js"></script><script src="instruments.js"></script><script src="acoustic.js"></script><script src="scene.js"></script><script src="game.js"></script>
+</body>
+</html>
