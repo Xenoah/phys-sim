@@ -2,7 +2,7 @@
 (()=>{
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)];
 const base={viewForce:true,viewShock:true,viewRope:true,viewSound:true,armForce:134,testSpeed:1.5,mass:75,length:1.95,diameter:1.2,thickness:30,slowdown:'1000',spatial:true,temp:-3,echo:78,tail:110,crowd:false,crowdVol:45,toneMode:'size',root:74,beat:.8,chord:'minor',sense:1.5,reverse:false,vol:72,vibration:true,snow:true};
-const names={joya:'除夜の鐘',free:'自由撞き',lab:'物理実験'};
+const names={joya:'除夜の鐘',free:'自由撞き',lab:'物理実験',compare:'聴き比べ',arcade:'ドパガキ'};
 const key='yukiyo.bonsho.2',cfg={...base},counts={joya:0,free:0,lab:0};
 let mode='joya',mute=false,autoTimer=0;
 try{
@@ -22,6 +22,7 @@ let input=0,press=null,sensor='off',timer=0,waves=[],buzzAt=0,act=0,block=0,used
 let last=sec(),clock=0,lastLabel=0,hintState='',ending=false;
 const soundOptions=()=>({echo:cfg.echo,spatial:cfg.spatial,temp:cfg.temp});
 function crowd(){audio.ambience(cfg.crowd?cfg.crowdVol:0,()=>{cfg.crowd=false;sync();save();$('crowdVolOut').textContent='読み込み失敗'})}
+const special=()=>mode==='compare'||mode==='arcade';
 const done=()=>mode==='joya'&&counts.joya>=108;
 function toast(msg,duration=2850){
   clearTimeout(timer);$('flash').textContent=msg;$('flash').classList.add('show');
@@ -60,11 +61,26 @@ function rumble(now){
   buzzAt=now+.32-.219*v;
 }
 function count(){
-  $('number').textContent=counts[mode];$('target').hidden=mode!=='joya';
-  $('mode').firstElementChild.textContent=names[mode];$('lab').hidden=mode!=='lab';
-  for(const el of all('[data-mode]'))el.classList.toggle('selected',el.dataset.mode===mode);
+  $('number').textContent=counts[mode]??0;
+  $('target').hidden=mode!=='joya';
+  $('lab').hidden=mode!=='lab';
+  $('game').dataset.active=mode;
+  $('comparePanel').hidden=mode!=='compare';
+  $('arcadePanel').hidden=mode!=='arcade';
+  document.querySelector('#game > footer').hidden=special();
+  for(const el of all('[data-mode]')){
+    const selected=el.dataset.mode===mode;
+    el.classList.toggle('selected',selected);
+    el.setAttribute('aria-pressed',String(selected))
+  }
 }
-let measurement=null,trialActive=false,mapRect=null;
+function enterMode(){
+  if(mode==='compare')BellCompare.enter({audio,cfg,enable,muted:()=>mute||cfg.vol===0});
+  if(mode==='arcade')BellArcade.enter({b,world,audio,enable,config:physical,hush});
+  world.resize();
+  sync();status(sec())
+}
+let measurement=null,trialActive=false;
 const standardRms=radiation(referenceImpact(base,1.5),base).rms;
 const relativeDb=a=>20*Math.log10(Math.max(.000001,a.rms)/standardRms);
 const signedDb=db=>(db>=.05?'+':'')+db.toFixed(1)+' dB';
@@ -98,9 +114,14 @@ function testShot(){
   b.testStrike(cfg,cfg.testSpeed);block=now+.32;playImpact(now,true);
 }
 $('trial').onclick=testShot;
+$('foldLab').onclick=()=>{
+ const folded=$('lab').classList.toggle('folded');
+ $('foldLab').setAttribute('aria-expanded',String(!folded));
+ $('foldLab').setAttribute('aria-label',folded?'計測表示を開く':'計測表示をたたむ')
+};
 $('testHere').onclick=()=>{close();testShot()};
 function strike(speed,now){
-  if(done()||now<block)return;
+  if(special()||done()||now<block)return;
   block=now+.3;
 
   if(trialActive){playImpact(now,true);return}
@@ -120,7 +141,7 @@ function preserveGrip(){
  endInput();if(keep)hand.level=1
 }
 function start(e,kind){
- if($('sheet').open||ending||e.button>0)return;
+ if(special()||$('sheet').open||ending||e.button>0)return;
  if(done()){open('complete','百八の鐘');return}
  if(press&&kind==='scene')return;
  advance(sec());
@@ -181,7 +202,7 @@ for(const id of ['scene','pull','push']){
 }
 const keys=new Map();
 document.addEventListener('keydown',e=>{
- if($('sheet').open||e.target.closest?.('input,select')||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(special()||$('sheet').open||e.target.closest?.('input,select')||e.altKey||e.ctrlKey||e.metaKey)return;
  const direct=e.code==='ArrowUp'||e.code==='ArrowDown';
  if(!direct&&e.code!=='Space'&&e.code!=='Enter')return;
  const focused=e.target.closest?.('button');
@@ -242,6 +263,8 @@ $('motion').onclick=async()=>{
 function setVolume(){
  audio.volume(cfg.vol/100,mute);
  const quiet=mute||cfg.vol===0;
+ if(mode==='compare')BellCompare.mute(quiet);
+ if(mode==='arcade')BellArcade.mute(quiet);
  $('sound').querySelector('use').setAttribute('href',quiet?'#i-muted':'#i-sound');
  $('sound').title=quiet?'音を出す':'消音';$('sound').setAttribute('aria-label',$('sound').title)
 }
@@ -358,12 +381,18 @@ function sync(){
  $('tunedBeat').textContent=t.beat.toFixed(2)+' Hz';
  $('tunedTail').textContent=t.tail.toFixed(1)+' 秒';
  $('hzInput').value=cfg.root.toFixed(1);
- $('tuningNote').textContent=manual?
+ $('tuningNote').textContent=mode==='compare'?
+   '聴き比べでは、各カードの寸法から音を計算します。ここでの基音設定は他のモードで使います。':manual?
    '指定した音を次の一打から使います。寸法を変えても基音、うなり、余韻は固定です。':
    mode==='lab'?'外径と肉厚から基音・うなり・余韻を計算します。':
    '標準鐘の外径は 1.20 m、肉厚は 30 mm です。「物理実験」で寸法を変えられます。';
  $('geometryPitch').textContent=manual?'基音 '+t.root.toFixed(1)+' Hz で固定。質量・揺れ・音量は寸法に連動します。':'基音 '+t.root.toFixed(1)+' Hz　うなり '+t.beat.toFixed(2)+' Hz　余韻 '+t.tail.toFixed(1)+' 秒';
- $('waveMap').hidden=!cfg.viewSound;
+ $('labD').textContent=cfg.diameter.toFixed(2)+' m';
+ $('labT').textContent=cfg.thickness+' mm';
+ $('labV').textContent=cfg.testSpeed.toFixed(1)+' m/s';
+ $('toneSummary').textContent=manual?'周波数を指定':'寸法から計算';
+ $('waveMap').hidden=$('echoInset').hidden=mode!=='lab'||!cfg.viewSound;
+ document.querySelector('[data-jump="bellOptions"]').hidden=mode!=='lab';
  showResults();preview();
  showGeometry();showContact();
  $('tempOut').textContent=cfg.temp+' ℃';
@@ -399,6 +428,8 @@ for(const k of Object.keys(cfg))if(k!=='toneMode')$(k).addEventListener('input',
  sync();save();
 });
 function open(id,title){
+ if(mode==='compare')BellCompare.stop();
+ if(mode==='arcade')BellArcade.pause();
  keys.clear();endInput();hush();$('flash').classList.remove('show');hand.reset();
  for(const el of all('#sheet section'))el.hidden=el.id!==id;
  $('sheetTitle').textContent=title;sync();
@@ -412,22 +443,58 @@ $('sheet').addEventListener('click',e=>{
 });
 $('sheet').addEventListener('close',()=>{
  if(sensor==='on'||sensor==='cal')calibrate();
- last=sec();$('pull').focus({preventScroll:true})
+ last=sec()
 });
 $('close').onclick=close;
-$('help').onclick=()=>open('instructions','遊び方');
-$('settings').onclick=()=>open('options','設定');
-$('tune').onclick=()=>{open('options','物理設定');$('sheet').scrollTop=$('tuningBox').offsetTop-81};
-$('mode').onclick=()=>open('modes','モード選択');
+const guides={
+  compare:'「聴き比べ」は4つの鐘を同じ衝突速度・撞木で一つずつ鳴らします。各鐘の外径と肉厚は、通常の設定とは別に変更できます。',
+  arcade:'「ドパガキ」は108打の連打ゲームです。画面をタップするか、F・J・スペースで一打。0.75秒以内の次打でコンボが続きます。打撃ごとに撞木を戻すゲーム演出です。'
+};
+$('help').onclick=()=>{
+ $('extraHelp').textContent=special()?guides[mode]:'';
+ open('instructions','遊び方')
+};
+function jump(id){
+ const sheet=$('sheet');
+ const top=$(id).getBoundingClientRect().top-sheet.getBoundingClientRect().top;
+ const offset=sheet.querySelector('.head').offsetHeight+$('optionLinks').offsetHeight+16;
+ sheet.scrollTop=id==='soundOptions'?0:sheet.scrollTop+top-offset;
+}
+for(const button of all('[data-jump]'))button.onclick=()=>jump(button.dataset.jump);
+$('settings').onclick=()=>open('options','音・操作の設定');
+$('tune').onclick=()=>{open('options','パラメーター設定');jump('bellOptions')};
+$('showResults').onclick=()=>{
+ open('options','実験の計測結果');
+ jump(measurement?'contactPanel':'results')
+};
 $('reset').onclick=()=>{$('resetText').textContent='「'+names[mode]+'」の回数を 0 に戻しますか？';open('confirm','回数をリセット')};
-$('no').onclick=$('mode').onclick;
+$('no').onclick=close;
 $('defaults').onclick=()=>{Object.assign(cfg,base);mute=false;clearSwing();measurement=null;crowd();audio.spatial(soundOptions());sync();save()};
 function change(m,reset=false){
- if(reset)counts[m]=0;mode=m;measurement=null;
- clearTimeout(autoTimer);ending=false;clearSwing();count();save();close()
+ if(mode==='compare')BellCompare.leave();
+ if(mode==='arcade')BellArcade.leave();
+ if(reset)counts[m]=0;
+ if(special()||m==='compare'||m==='arcade')stopMotion();
+ keys.clear();clearTimeout(autoTimer);ending=false;clearSwing();measurement=null;
+ $('flash').classList.remove('show');
+ mode=m;last=sec();count();save();close();enterMode();
 }
 $('yes').onclick=()=>change(mode,true);$('again').onclick=()=>change('joya',true);$('continue').onclick=()=>change('free');
-for(const btn of all('[data-mode]'))btn.onclick=()=>btn.dataset.mode===mode?close():change(btn.dataset.mode);
+const choices=all('[data-mode]');
+for(const btn of choices){
+ btn.onclick=()=>{if(btn.dataset.mode!==mode)change(btn.dataset.mode)};
+ btn.onkeydown=e=>{
+   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+   e.preventDefault();
+   const next=e.key==='Home'?0:e.key==='End'?choices.length-1:
+     (choices.indexOf(btn)+(e.key==='ArrowLeft'?-1:1)+choices.length)%choices.length;
+   choices[next].focus();choices[next].click()
+ }
+}
+if(window.ResizeObserver)new ResizeObserver(()=>{
+ const canvas=$('scene');
+ if(canvas.clientWidth!==world.w||canvas.clientHeight!==world.h)world.resize()
+}).observe($('scene'));
 document.addEventListener('visibilitychange',()=>{
  last=sec();keys.clear();endInput();hush();hand.reset();
  if(document.hidden){audio.stop();audio.ctx?.suspend().catch(()=>{});waves=[];world.impacts=[];b.clear()}
@@ -478,11 +545,11 @@ function status(now){
   const record=world.impacts.at(-1),age=record?now-record.time:999;
   const slow=cfg.viewShock&&record&&age>=0&&age<record.duration*record.slowdown;
   $('scaleKey').hidden=!cfg.viewRope&&!slow;
-  $('scaleTitle').textContent=slow?'鐘壁  '+(age*1000/record.slowdown).toFixed(2)+' ms　−47 dB':'張力  0 N';
-  $('scaleMax').textContent=slow?'0 dB　1/'+record.slowdown:'1 kN';
+  $('scaleTitle').textContent=slow?'鐘壁  '+(age*1000/record.slowdown).toFixed(2)+' ms  −47 dB':'張力  0 N';
+  $('scaleMax').textContent=slow?'0 dB  1/'+record.slowdown:'1 kN';
   $('waveMap').classList.toggle('playing',age<2.65);
-  if(cfg.viewSound)world.echoView.chart($('waveMap'),now,record,cfg);
-  mapRect=cfg.viewSound&&cfg.viewForce&&innerWidth>innerHeight?$('waveMap').getBoundingClientRect():null;
+  if(cfg.viewSound&&$('waveMap').clientWidth)world.echoView.chart($('waveMap'),now,record,cfg);
+
   $('forceLabel').textContent=pushing?'押す力':'引き綱';
   $('impulse').textContent=(b.impulse?b.impulse.toFixed(1):'—')+' N·s';$('tilt').textContent=(b.phi*180/Math.PI).toFixed(2)+'°';
   $('newton').textContent=Math.round(pushing?b.handForce:b.tension)+' N';$('speed').textContent=(b.lastSpeed?b.lastSpeed.toFixed(2):'—')+' m/s';
@@ -508,16 +575,25 @@ function advance(now){
 }
 function tick(stamp){
  const now=Math.max(last,stamp/1000),p=mode==='lab'?cfg:base;
+ if(mode==='compare'){last=now;requestAnimationFrame(tick);return}
  if(!$('sheet').open&&!document.hidden){
   if(!press&&sensor==='on'&&now*1000-hand.last>1700){preserveGrip();stopMotion();toast('センサー停止。画面のボタンでも操作できます。')}
   advance(now);
-  rumble(now);
-  if(used)audio.rub(b.tension,b.v);
-  if(now-lastLabel>.035){status(now);lastLabel=now}
+  if(!special()){
+   rumble(now);
+   if(used)audio.rub(b.tension,b.v);
+   if(now-lastLabel>.035){status(now);lastLabel=now}
+  }
  }
- world.draw(now,b,{cfg,mapRect,lab:mode==='lab',length:p.length,snow:cfg.snow,grasp:press&&!press.button?press:null});
+ // Input deltas stay in viewport coordinates. Only the drawn grip is canvas-local.
+ let grasp=null;
+ if(press&&!press.button){
+   const rect=$('scene').getBoundingClientRect();
+   grasp={x:press.x-rect.left,y:press.y-rect.top}
+ }
+ world.draw(now,b,{cfg,mapRect:null,lab:mode==='lab',length:p.length,snow:cfg.snow,grasp});
  requestAnimationFrame(tick)
 }
 document.addEventListener('click',()=>{if(!used)enable()},{once:true});
-count();sync();status(last);requestAnimationFrame(tick);
+count();enterMode();requestAnimationFrame(tick);
 })();

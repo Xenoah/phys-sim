@@ -100,7 +100,9 @@ class EchoView {
  chart(canvas,now,hit,cfg){
    if(!canvas||canvas.hidden||!canvas.getContext)return;
    const idle=!hit||now-hit.time>=2.5;
-   const still=idle?cfg.temp+'|'+cfg.echo:'';
+   // Scale the legends only. Keep the projection and route coordinates fixed.
+   const compact=canvas.clientWidth<255;
+   const still=idle?cfg.temp+'|'+cfg.echo+'|'+compact:'';
    if(still&&this.previous===still)return;
    this.previous=still;
    if(!this.map)this.map=RidgeWorld.render(canvas.width,canvas.height,this.mapView,true);
@@ -156,10 +158,10 @@ class EchoView {
      }
      circle(g,x,y,4.2,light?dir:'#d6e4ef',1.6);circle(g,x,y,1.7,white,.5,true);
      const text=r.label+' '+r.delay.toFixed(2)+' s';
-     label(g,text,center?x:clip(x+(left?-23:23),40,w-40),Math.max(13,y-17),light?dir:white,12)
+     label(g,text,center?x:clip(x+(left?-23:23),46,w-46),Math.max(14,y-17),light?dir:white,compact?17:13)
    }
    circle(g,ox,oy,7,white,1.4);circle(g,ox,oy,3.3,age<1.8?gold:white,1,true);
-   g.fillStyle=age<2.02?gold:'#bacfe1';g.font='600 12px system-ui';g.textAlign='left';
+   g.fillStyle=age<2.02?gold:'#bacfe1';g.font=compact?'600 16px system-ui':'600 13px system-ui';g.textAlign='left';
    g.fillText(age>=2.02?(enabled?'鐘楼と山の反響':'反響なし'):phase,10,144);
    g.fillStyle='#dcf4ff';g.textAlign='right';
    g.fillText(age>=2.02?routes[0].c.toFixed(1)+' m/s':age.toFixed(2)+' s',341,144);

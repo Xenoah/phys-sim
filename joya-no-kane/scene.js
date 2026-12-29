@@ -28,8 +28,8 @@ class Pavilion{
    const t=this.textures;
    if(Object.values(t).some(img=>!img.complete||!img.naturalWidth))return false;
    const w=this.w,h=this.h,m=this.mobile,d=this.d,ar=w/h;
-   this.bx=w*(m?.328:.357);this.by=h*(m?(this.lab?.388:.354):.347);
-   this.s=m?Math.min(w*.264,h*(this.lab?.11:.148)):Math.min(h*.181,w*.15);
+   this.bx=w*(m?.328:.357);this.by=h*(m?.377:.391);
+   this.s=m?Math.min(w*.252,h*.196):Math.min(h*.212,w*.15);
 
    this.woodScale=m?.89:1;
    this.bell=new DepthPlate(t.bell,t.bellZ,2.8);
@@ -96,7 +96,7 @@ class Pavilion{
     g.fillStyle='#0a1426';g.fillRect(0,0,w,h);
     this.echoView.terrain(g,w,h,m,follow,im.valley,skyX,-(H-h)*.18,W,H);
     const hit=this.impacts.at(-1);
-    if(!this.lab||this.waves)this.echoView.flash(g,w,h,hit,hit?t-hit.time:999,this.waves);
+    if(this.waves)this.echoView.flash(g,w,h,hit,hit?t-hit.time:999,this.waves);
     g.drawImage(im.trees,skyX,-(H-h)*.18,W,H);
     const tw=Math.min(.119*h,.168*w),tx=m?w*.706-follow*.057:w*.683-follow*.052,ty=.575*h;
     g.save();g.globalAlpha=.8;
@@ -178,7 +178,7 @@ class Pavilion{
   }
   draw(now,b,p){
     const w=this.w,h=this.h,g=this.g,dt=now-this.lastFrame;
-    if(this.lab!==p.lab){this.lab=p.lab;this.cached=false}
+    if(this.lab!==p.lab){this.lab=p.lab;this.cached=false;this.still=null}
     this.waves=p.lab&&p.cfg.viewSound;
     if(!this.cache()){
       g.fillStyle='#0d1724';g.fillRect(0,0,w,h);
@@ -201,7 +201,7 @@ class Pavilion{
     // Composite static scenery just once whenever the camera is at rest.
     // Reproject live during camera motion and for each visible hillside echo.
     const flash=this.impacts.at(-1);
-    const echoing=flash&&flash.echo&&(!this.lab||this.waves)&&now-flash.time<2.65;
+    const echoing=flash&&flash.echo&&this.waves&&now-flash.time<2.65;
     if(Math.abs(pan)>.16||echoing)this.scenery(now,pan);
     else{
       if(!this.still){
@@ -247,7 +247,7 @@ class Pavilion{
     const o={mapRect:p.mapRect,w,h,k,m,X,Y,z,y,ws,px,py,scale,pan,bx:this.bx,by:this.by,S,L:p.length,impactX,impactY};
     const viz=p.lab&&p.cfg.viewForce,heat=p.lab&&p.cfg.viewRope;
     const st=p.lab?Instruments.state(b,p.cfg):null;
-    if(!p.lab||this.waves)this.echoView.rings(g,o,last,age,this.waves);
+    if(this.waves)this.echoView.rings(g,o,last,age,this.waves);
     for(const u of [.701,3.838]){
       const ax=X+u*z*ws,ay=Y+(u*y-.345)*ws;
       const anchorX=fx+S*z*b.gap+u*z*S*this.woodScale;

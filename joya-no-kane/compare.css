@@ -1,0 +1,210 @@
+/* Only the compare view owns this scroll area. Keep stop within reach. */
+#comparePanel {
+  overflow: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  scrollbar-color: #c8a265 #0a1421;
+  scrollbar-width: thin;
+  font-variant-numeric: tabular-nums;
+  background: radial-gradient(ellipse at 50% 38%,#18283b,#0a1421 70%,#080f18);
+  --cmp-gap: clamp(10px,1.2vw,20px);
+  --cmp-cream: #ffdfa2;
+  --cmp-line: #d2b78564;
+}
+.cmp-shell {
+  display:flex;
+  flex-direction:column;
+  width:min(100%,1240px);
+  min-height:100%;
+  margin:auto;
+  padding:0 max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.cmp-tools {
+  position:sticky;
+  top:0;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:clamp(12px,2.3vh,28px) 0;
+  background:#0a1421;
+  box-shadow:0 0 0 1px #0a1421;
+}
+#cmpStatus {font:clamp(20px,1.7vw,27px)/1.5 var(--mincho);letter-spacing:.05em}
+.cmp-tools p {color:#c6d3df;font-size:14px;white-space:nowrap}
+.cmp-actions {display:flex;align-items:center;gap:10px}
+#comparePanel button {
+  min-height:44px;
+  border:1px solid var(--cmp-line);
+  background:#1d2b3b;
+  color:var(--white);
+  padding:0 16px;
+  border-radius:10px;
+  font-size:15px;
+  letter-spacing:.04em;
+  white-space:nowrap;
+  gap:6px;
+}
+#comparePanel button:disabled {opacity:.55;cursor:default}
+#comparePanel button svg {width:16px;height:16px}
+#comparePanel #cmpPlay, #comparePanel .is-playing button {
+  background:linear-gradient(115deg,#e5b56e,#ffdfaa);
+  color:#241707;
+  border-color:#ffdfaa;
+  font-weight:600;
+}
+#comparePanel #cmpReset {color:#e1d2b8;border-color:transparent;background:none;padding-inline:8px}
+#comparePanel #cmpStop:enabled {border-color:var(--cmp-cream);color:var(--cmp-cream)}
+#comparePanel button:enabled:hover {border-color:#ffdfa2;filter:brightness(1.12)}
+.cmp-grid {
+  display:grid;
+  flex:1;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(min-content,1fr));
+  gap:var(--cmp-gap);
+}
+.cmp-card {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:40% minmax(0,1fr);
+  grid-template-rows:repeat(4,auto);
+  align-items:center;
+  gap:6px clamp(12px,1.7vw,26px);
+  padding:clamp(12px,2vh,24px) clamp(16px,1.8vw,30px) clamp(12px,2vh,24px) 0;
+  border-radius:16px;
+  background:linear-gradient(110deg,#172536,#0f1d2b);
+  border:1px solid var(--cmp-line);
+  transition:border-color .2s,box-shadow .2s;
+}
+.cmp-card.is-playing {
+  border-color:var(--cmp-cream);
+  box-shadow:0 0 0 1px #ffd589,0 0 22px #d9a5452b,inset 0 0 40px #e5b56e16;
+}
+.cmp-card.is-playing::after {
+  content:"";
+  position:absolute;
+  inset:auto 5% 0;
+  height:3px;
+  background:#ffce7b;
+  border-radius:10px;
+  transform-origin:left;
+  animation:cmpProgress var(--cmp-duration) linear both;
+}
+@keyframes cmpProgress { from {transform:scaleX(0)} to {transform:scaleX(1)} }
+.cmp-art {
+  position:relative;
+  grid-row:1/-1;
+  grid-column:1;
+  align-self:stretch;
+  overflow:hidden;
+  border-right:1px solid #dcc49224;
+  background:radial-gradient(ellipse,#ceb27323, transparent 66%);
+}
+.cmp-art img {
+  width:100%;
+  height:100%;
+  position:absolute;
+  inset:0;
+  object-fit:contain;
+  transform:scale(var(--cmp-size));
+  pointer-events:none;
+}
+.is-playing .cmp-art {
+  background:radial-gradient(ellipse,#f7bc5259,transparent 70%);
+}
+.is-playing .cmp-art img {
+  filter:brightness(1.16) drop-shadow(0 0 9px #f8b44750);
+}
+.cmp-card h3 {
+  display:flex;
+  align-items:baseline;
+  margin:0;
+  font:14px/1.35 system-ui,sans-serif;
+  letter-spacing:0;
+  color:#cbd8e3;
+  gap:8px;
+}
+.cmp-letter {
+  font:clamp(26px,2.3vw,36px)/1.2 Georgia,serif;
+  color:var(--cmp-cream);
+  margin-right:auto;
+}
+.cmp-reading {color:var(--cmp-cream);white-space:nowrap}
+.cmp-hz {font:clamp(22px,2vw,32px)/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.cmp-card label {
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:0;
+  font-size:15px;
+  color:#c6d4e2;
+  min-height:0;
+  margin:0;
+}
+.cmp-card output {color:var(--white);font-size:16px}
+.cmp-card input[type=range] {
+  grid-column:1/-1;
+  width:100%;
+  min-width:0;
+  height:32px;
+  margin:0;
+  accent-color:#f3cc8e;
+  touch-action:pan-y;
+}
+.cmp-card :is(input,button) {scroll-margin-top:132px}
+@media(max-width:930px) {
+  .cmp-card {grid-template-columns:35% minmax(0,1fr)}
+  .cmp-actions {gap:6px}
+  #comparePanel button {font-size:14px;padding:0 12px}
+}
+@media(max-width:760px) {
+  #comparePanel {--cmp-gap:10px}
+  .cmp-shell {padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .cmp-tools {justify-content:center;gap:8px;text-align:center;padding:12px 0}
+  #cmpStatus {font-size:19px}
+  .cmp-tools p {font-size:13px}
+  #comparePanel button {font-size:13px;gap:4px;letter-spacing:0;padding:0 10px}
+  #comparePanel button svg {width:13px;height:13px}
+  .cmp-card {
+    grid-template-columns:42% minmax(0,1fr);
+    grid-template-rows:minmax(74px,1fr) auto auto auto;
+    gap:5px;
+    padding:11px;
+    border-radius:12px;
+  }
+  .cmp-art {grid-row:1;grid-column:1;border-right:0}
+  .cmp-art img {transform:scale(calc(.35 + var(--cmp-size)*.65))}
+  .cmp-card label, #comparePanel .cmp-one {grid-column:1/-1}
+  .cmp-card label {font-size:13px}
+  .cmp-card output {font-size:14px}
+  .cmp-card h3 {display:block;text-align:center;color:#d0dae4;font-size:12px}
+  .cmp-letter {font-size:23px;margin-right:6px}
+  .cmp-reading {display:block;margin-top:4px}
+  .cmp-hz {font-size:19px}
+  #comparePanel .cmp-one {font-size:14px;min-height:42px}
+}
+@media(max-width:365px) {
+  #comparePanel {--cmp-gap:7px}
+  .cmp-card {padding:8px;grid-template-columns:40% minmax(0,1fr);gap:3px}
+  .cmp-hz {font-size:16px}
+  #comparePanel .cmp-actions button {padding:0 5px;font-size:12px}
+}
+@media(max-height:690px) {
+  .cmp-tools {padding:7px 0;gap:4px}
+  .cmp-card {row-gap:2px;padding-block:9px}
+  .cmp-card label {font-size:13px}
+  .cmp-card output {font-size:14px}
+  .cmp-card input[type=range] {height:26px}
+  #comparePanel button, #comparePanel .cmp-one {min-height:36px}
+}
+@media(max-width:760px) and (max-height:690px) {
+  #comparePanel {--cmp-gap:7px}
+  .cmp-shell {padding-bottom:max(7px,env(safe-area-inset-bottom))}
+  .cmp-card {grid-template-rows:minmax(58px,1fr) auto auto auto;padding-block:7px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .cmp-card {transition:none}
+  .cmp-card.is-playing::after {animation:none}
+}
