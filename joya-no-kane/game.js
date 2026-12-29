@@ -2,16 +2,19 @@
 (()=>{
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)];
 const base={viewForce:true,viewShock:true,viewRope:true,viewSound:true,armForce:134,testSpeed:1.5,mass:75,length:1.95,diameter:1.2,thickness:30,slowdown:'1000',spatial:true,temp:-3,echo:78,tail:110,crowd:false,crowdVol:45,toneMode:'size',root:74,beat:.8,chord:'minor',sense:1.5,reverse:false,vol:72,vibration:true,snow:true};
-const names={joya:'除夜の鐘',free:'自由撞き',lab:'物理実験',compare:'聴き比べ',arcade:'ドパガキ'};
+const names={joya:'除夜の鐘',free:'自由撞き',lab:'物理実験',midi:'MIDIシンセ'};
 const key='yukiyo.bonsho.2',cfg={...base},counts={joya:0,free:0,lab:0};
 let mode='joya',mute=false,autoTimer=0;
 try{
   const saved=JSON.parse(localStorage.getItem(key));
   if(saved){
-    if(Object.hasOwn(names,saved.mode))mode=saved.mode;
-    for(const k of Object.keys(cfg))if(typeof saved.cfg[k]===typeof base[k])cfg[k]=saved.cfg[k];
-    if(!saved.cfg.toneMode&&['root','beat','tail'].some(k=>cfg[k]!==base[k]))cfg.toneMode='frequency';
-    for(const k in counts)if(Number.isSafeInteger(saved.counts?.[k]))counts[k]=Math.max(0,saved.counts[k])
+    const valid=Object.hasOwn(names,saved.mode);
+    if(valid)mode=saved.mode;
+    const settings=saved.cfg||{};
+    for(const k of Object.keys(cfg))if(typeof settings[k]===typeof base[k])cfg[k]=settings[k];
+    if(!settings.toneMode&&['root','beat','tail'].some(k=>cfg[k]!==base[k]))cfg.toneMode='frequency';
+    for(const k in counts)if(Number.isSafeInteger(saved.counts?.[k]))counts[k]=Math.max(0,saved.counts[k]);
+    if(!valid)localStorage.setItem(key,JSON.stringify({...saved,mode}))
   }
 }catch{}
 if(cfg.vol===0)cfg.vol=base.vol;
@@ -22,7 +25,6 @@ let input=0,press=null,sensor='off',timer=0,waves=[],buzzAt=0,act=0,block=0,used
 let last=sec(),clock=0,lastLabel=0,hintState='',ending=false;
 const soundOptions=()=>({echo:cfg.echo,spatial:cfg.spatial,temp:cfg.temp});
 function crowd(){audio.ambience(cfg.crowd?cfg.crowdVol:0,()=>{cfg.crowd=false;sync();save();$('crowdVolOut').textContent='読み込み失敗'})}
-const special=()=>mode==='compare'||mode==='arcade';
 const done=()=>mode==='joya'&&counts.joya>=108;
 function toast(msg,duration=2850){
   clearTimeout(timer);$('flash').textContent=msg;$('flash').classList.add('show');
@@ -65,9 +67,8 @@ function count(){
   $('target').hidden=mode!=='joya';
   $('lab').hidden=mode!=='lab';
   $('game').dataset.active=mode;
-  $('comparePanel').hidden=mode!=='compare';
-  $('arcadePanel').hidden=mode!=='arcade';
-  document.querySelector('#game > footer').hidden=special();
+  $('midiPanel').hidden=mode!=='midi';
+  document.querySelector('#game > footer').hidden=mode==='midi';
   for(const el of all('[data-mode]')){
     const selected=el.dataset.mode===mode;
     el.classList.toggle('selected',selected);
@@ -75,8 +76,7 @@ function count(){
   }
 }
 function enterMode(){
-  if(mode==='compare')BellCompare.enter({audio,cfg,enable,muted:()=>mute||cfg.vol===0});
-  if(mode==='arcade')BellArcade.enter({b,world,audio,enable,config:physical,hush});
+  if(mode==='midi')BellMidi.enter({audio,cfg,enable});
   world.resize();
   sync();status(sec())
 }
@@ -121,7 +121,7 @@ $('foldLab').onclick=()=>{
 };
 $('testHere').onclick=()=>{close();testShot()};
 function strike(speed,now){
-  if(special()||done()||now<block)return;
+  if(mode==='midi'||done()||now<block)return;
   block=now+.3;
 
   if(trialActive){playImpact(now,true);return}
@@ -141,7 +141,7 @@ function preserveGrip(){
  endInput();if(keep)hand.level=1
 }
 function start(e,kind){
- if(special()||$('sheet').open||ending||e.button>0)return;
+ if(mode==='midi'||$('sheet').open||ending||e.button>0)return;
  if(done()){open('complete','百八の鐘');return}
  if(press&&kind==='scene')return;
  advance(sec());
@@ -202,7 +202,7 @@ for(const id of ['scene','pull','push']){
 }
 const keys=new Map();
 document.addEventListener('keydown',e=>{
- if(special()||$('sheet').open||e.target.closest?.('input,select')||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(mode==='midi'||$('sheet').open||e.target.closest?.('input,select')||e.altKey||e.ctrlKey||e.metaKey)return;
  const direct=e.code==='ArrowUp'||e.code==='ArrowDown';
  if(!direct&&e.code!=='Space'&&e.code!=='Enter')return;
  const focused=e.target.closest?.('button');
@@ -263,8 +263,7 @@ $('motion').onclick=async()=>{
 function setVolume(){
  audio.volume(cfg.vol/100,mute);
  const quiet=mute||cfg.vol===0;
- if(mode==='compare')BellCompare.mute(quiet);
- if(mode==='arcade')BellArcade.mute(quiet);
+ if(mode==='midi')BellMidi.mute(quiet);
  $('sound').querySelector('use').setAttribute('href',quiet?'#i-muted':'#i-sound');
  $('sound').title=quiet?'音を出す':'消音';$('sound').setAttribute('aria-label',$('sound').title)
 }
@@ -381,8 +380,8 @@ function sync(){
  $('tunedBeat').textContent=t.beat.toFixed(2)+' Hz';
  $('tunedTail').textContent=t.tail.toFixed(1)+' 秒';
  $('hzInput').value=cfg.root.toFixed(1);
- $('tuningNote').textContent=mode==='compare'?
-   '聴き比べでは、各カードの寸法から音を計算します。ここでの基音設定は他のモードで使います。':manual?
+ $('tuningNote').textContent=mode==='midi'?
+   'MIDIシンセでは鍵盤の音程と専用の余韻設定を使います。ここでの基音設定は打鐘用です。':manual?
    '指定した音を次の一打から使います。寸法を変えても基音、うなり、余韻は固定です。':
    mode==='lab'?'外径と肉厚から基音・うなり・余韻を計算します。':
    '標準鐘の外径は 1.20 m、肉厚は 30 mm です。「物理実験」で寸法を変えられます。';
@@ -428,8 +427,7 @@ for(const k of Object.keys(cfg))if(k!=='toneMode')$(k).addEventListener('input',
  sync();save();
 });
 function open(id,title){
- if(mode==='compare')BellCompare.stop();
- if(mode==='arcade')BellArcade.pause();
+ if(mode==='midi')BellMidi.panic();
  keys.clear();endInput();hush();$('flash').classList.remove('show');hand.reset();
  for(const el of all('#sheet section'))el.hidden=el.id!==id;
  $('sheetTitle').textContent=title;sync();
@@ -446,12 +444,8 @@ $('sheet').addEventListener('close',()=>{
  last=sec()
 });
 $('close').onclick=close;
-const guides={
-  compare:'「聴き比べ」は4つの鐘を同じ衝突速度・撞木で一つずつ鳴らします。各鐘の外径と肉厚は、通常の設定とは別に変更できます。',
-  arcade:'「ドパガキ」は108打の連打ゲームです。画面をタップするか、F・J・スペースで一打。0.75秒以内の次打でコンボが続きます。打撃ごとに撞木を戻すゲーム演出です。'
-};
 $('help').onclick=()=>{
- $('extraHelp').textContent=special()?guides[mode]:'';
+ $('extraHelp').hidden=mode!=='midi';
  open('instructions','遊び方')
 };
 function jump(id){
@@ -471,10 +465,10 @@ $('reset').onclick=()=>{$('resetText').textContent='「'+names[mode]+'」の回�
 $('no').onclick=close;
 $('defaults').onclick=()=>{Object.assign(cfg,base);mute=false;clearSwing();measurement=null;crowd();audio.spatial(soundOptions());sync();save()};
 function change(m,reset=false){
- if(mode==='compare')BellCompare.leave();
- if(mode==='arcade')BellArcade.leave();
+ if(!Object.hasOwn(names,m))m='joya';
+ if(mode==='midi')BellMidi.leave();
  if(reset)counts[m]=0;
- if(special()||m==='compare'||m==='arcade')stopMotion();
+ if(mode==='midi'||m==='midi')stopMotion();
  keys.clear();clearTimeout(autoTimer);ending=false;clearSwing();measurement=null;
  $('flash').classList.remove('show');
  mode=m;last=sec();count();save();close();enterMode();
@@ -575,15 +569,13 @@ function advance(now){
 }
 function tick(stamp){
  const now=Math.max(last,stamp/1000),p=mode==='lab'?cfg:base;
- if(mode==='compare'){last=now;requestAnimationFrame(tick);return}
+ if(mode==='midi'){last=now;requestAnimationFrame(tick);return}
  if(!$('sheet').open&&!document.hidden){
   if(!press&&sensor==='on'&&now*1000-hand.last>1700){preserveGrip();stopMotion();toast('センサー停止。画面のボタンでも操作できます。')}
   advance(now);
-  if(!special()){
-   rumble(now);
-   if(used)audio.rub(b.tension,b.v);
-   if(now-lastLabel>.035){status(now);lastLabel=now}
-  }
+  rumble(now);
+  if(used)audio.rub(b.tension,b.v);
+  if(now-lastLabel>.035){status(now);lastLabel=now}
  }
  // Input deltas stay in viewport coordinates. Only the drawn grip is canvas-local.
  let grasp=null;

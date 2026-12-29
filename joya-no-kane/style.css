@@ -108,12 +108,12 @@ details p{margin:10px 0}
  background:#0b1320;overflow:hidden
 }
 #stage{position:relative;grid-area:stage;overflow:hidden;min-width:0;min-height:0}
-#scene,.shade,#environment,#arcadePanel,#comparePanel{position:absolute;inset:0;width:100%;height:100%}
+#scene,.shade,#environment,#midiPanel{position:absolute;inset:0;width:100%;height:100%}
 #scene{display:block;cursor:grab;touch-action:none}
 #scene:active{cursor:grabbing}
-#arcadePanel,.shade{pointer-events:none}
+.shade{pointer-events:none}
 .shade{background:linear-gradient(180deg,#04080f54,transparent 11%,transparent 77%,#050b166b),radial-gradient(ellipse,transparent 58%,#03070e4f)}
-#game[data-active=compare] #scene{visibility:hidden}
+#game[data-active=midi] #scene{visibility:hidden}
 header,footer{display:flex;align-items:center;justify-content:space-between;position:relative;
  padding-inline:max(var(--edge),env(safe-area-inset-left)) max(var(--edge),env(safe-area-inset-right))}
 header{
@@ -123,7 +123,7 @@ header{
 .title,.utilities,#modes,.hand,.count,#counter{display:flex;align-items:center}
 h1{font:400 clamp(23px,2vw,32px)/1.24 var(--mincho);letter-spacing:.13em;white-space:nowrap}
 .seal{font:normal 15px/1 var(--mincho);color:#ffddac;border:1px solid #df684f;border-radius:3px;box-shadow:inset 0 0 0 1.5px #7e2118;background:#a82d24eb;padding:.19em .13em;transform:rotate(-4deg);margin-left:6px}
-#modes{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;border-radius:13px;padding:3px;background:#050c16;border:1px solid #f7da9e36}
+#modes{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;border-radius:13px;padding:3px;background:#050c16;border:1px solid #f7da9e36}
 #modes button{font-size:clamp(14px,1.08vw,17px);font-weight:500;white-space:nowrap;letter-spacing:.055em;border-radius:9px;min-height:40px;padding:0 clamp(12px,1.5vw,26px);color:#d9e1ed;transition:background .2s}
 #modes .selected{color:#251805;background:linear-gradient(117deg,#efc17a,#ffe4ad 52%,#e3b569);box-shadow:0 1px 5px #0007,inset 0 0 0 1px #fff0b97a;font-weight:700}
 .utilities{gap:10px}
@@ -385,4 +385,3 @@ footer{grid-area:foot;border-top:1px solid var(--line);background:linear-gradien
  #pull.now,#number.pulse{animation:none}
  #modes button{transition:none}
 }
-

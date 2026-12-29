@@ -7,9 +7,8 @@
 <title>除夜の鐘 ｜ 雪夜の鐘楼</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Ccircle cx='30' cy='30' r='28' fill='%23131b26' stroke='%23ebc582' stroke-width='2'/%3E%3Cpath d='M15 44 Q21 39 21 21 Q30 12 39 21 Q39 39 45 44Z M25 17 Q30 5 35 17M18 37H42' fill='none' stroke='%23ebc582' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preload" as="image" href="hall.webp"><link rel="preload" as="image" href="bell.webp">
-<link rel="stylesheet" href="style.css?v=bell-2">
-<link rel="stylesheet" href="compare.css?v=bell-2">
-<link rel="stylesheet" href="arcade.css?v=bell-2">
+<link rel="stylesheet" href="style.css?v=bell-3">
+<link rel="stylesheet" href="midi.css?v=bell-3">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
@@ -33,8 +32,7 @@
       <button data-mode="joya" title="百八回、心静かに撞く">除夜の鐘</button>
       <button data-mode="free" title="回数に上限のない自由撞き">自由撞き</button>
       <button data-mode="lab" title="寸法と力を変えて計測する">物理実験</button>
-      <button data-mode="compare" title="4つの鐘の音を順に比較する">聴き比べ</button>
-      <button data-mode="arcade" title="ドパガキモード・108打の連打ゲーム">ドパガキ</button>
+      <button data-mode="midi" title="鐘の音を鍵盤で演奏する">MIDIシンセ</button>
     </nav>
     <div class="utilities">
       <button class="round" id="sound" title="消音" aria-label="消音"><svg><use href="#i-sound"/></svg></button>
@@ -87,8 +85,71 @@
     <div id="environment"></div>
     <canvas id="scene" aria-label="雪の降る鐘楼。手前に引いて保持し、離すか前へ押し出します。"></canvas>
     <div class="shade"></div>
-    <div id="comparePanel" hidden></div>
-    <div id="arcadePanel" hidden></div>
+    <section id="midiPanel" hidden aria-label="MIDIシンセ">
+      <div class="midiDesk">
+        <div class="midiTop">
+          <div class="midiDisplay">
+            <div class="midiBell" aria-hidden="true">
+              <svg viewBox="-120 -120 240 240">
+                <circle r="111"/><circle r="98" stroke-width="8" stroke-dasharray=".8 4.33"/><circle r="89"/>
+                <path d="M0 -119l4 8 -4 8 -4 -8Z M0 119l4 -8 -4 -8 -4 8Z"/>
+              </svg>
+              <img src="bell.webp" draggable="false" alt="">
+            </div>
+            <div class="midiDial">
+              <h2>梵鐘シンセ</h2>
+              <div class="midiReading"><b id="midiNote">—</b><span id="midiPitch">A4 = 440 Hz</span></div>
+              <div id="midiState">鍵盤を押して演奏</div>
+            </div>
+          </div>
+          <div class="midiSources">
+            <div class="midiPort">
+              <button id="midiConnect">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 2v3h4V2M6 12h1m1 4h1m3 1v1m3-2h1m1-4h1" stroke-width="2.2"/></svg>
+                <span>MIDI機器を接続</span>
+              </button>
+              <p id="midiDevice" role="status"></p>
+            </div>
+            <div class="midiFile">
+              <input id="smfInput" type="file" accept=".mid,.midi,audio/midi,audio/x-midi" hidden>
+              <div class="midiActions">
+                <button id="smfOpen">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 9V7a2 2 0 0 0-2-2h-8L9 3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h15l3-12H6L3 20"/></svg>
+                  MIDIを開く
+                </button>
+                <button id="smfPlay" disabled><svg aria-hidden="true" viewBox="0 0 18 18"><path fill="currentColor" stroke="none" d="M4 2l12 7-12 7Z"/></svg>再生</button>
+                <button id="smfStop" disabled><svg aria-hidden="true" viewBox="0 0 18 18"><path fill="currentColor" stroke="none" d="M3 3h12v12H3Z"/></svg>停止</button>
+              </div>
+              <div class="midiFileInfo">
+                <span id="smfLabel" role="status">.mid ／ .midi を端末内で再生</span>
+                <span id="smfTime"></span>
+              </div>
+              <progress id="smfProgress" value="0" max="1" aria-label="再生位置"></progress>
+            </div>
+          </div>
+        </div>
+        <div class="midiTools">
+          <div class="midiOctave">
+            <button id="octDown" aria-label="1オクターブ下げる" aria-keyshortcuts="Z">−</button>
+            <div><span>オクターブ</span><b id="midiRange">C4 – C6</b></div>
+            <button id="octUp" aria-label="1オクターブ上げる" aria-keyshortcuts="X">＋</button>
+          </div>
+          <label>打鍵の強さ<output id="velocityValue" for="keyVelocity">92</output>
+            <input id="keyVelocity" type="range" min="1" max="127" value="92">
+          </label>
+          <label>離鍵後の余韻<output id="releaseValue" for="keyRelease">1.4 秒</output>
+            <input id="keyRelease" type="range" min="0.1" max="5" step="0.1" value="1.4">
+          </label>
+          <button id="midiPanic" aria-keyshortcuts="Escape" title="全音停止（Esc）"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9"/><rect x="7" y="7" width="6" height="6" fill="currentColor"/></svg>全音停止</button>
+        </div>
+        <div id="piano" role="group" aria-label="梵鐘の鍵盤"></div>
+        <p class="midiGuide">
+          <span id="keyHint">A 〜 K で演奏　 W・E・T・Y・U は黒鍵　 Shift で1オクターブ上　 Z・X で移調　 Esc で全音停止</span>
+          <span id="touchHint">複数の指で和音も演奏できます</span>
+          <span id="voiceCount"></span>
+        </p>
+      </div>
+    </section>
   </div>
   <div id="flash" role="status"></div>
   <footer>
@@ -112,7 +173,12 @@
 <dialog id="sheet" aria-labelledby="sheetTitle">
   <div class="head"><h2 id="sheetTitle"></h2><button id="close" class="round" aria-label="閉じる"><svg><use href="#i-close"/></svg></button></div>
   <section id="instructions" hidden>
-    <div id="extraHelp"></div>
+    <div id="extraHelp" hidden>
+      <h3>MIDIシンセ</h3>
+      <p>画面の鍵盤に触れるか、PCの A・S・D・F・G・H・J・K でドから次のドまで演奏します。黒鍵は W・E・T・Y・U、オクターブは Z・X で切り替えます。2オクターブ表示では Shift を押しながら弾くと右側の高い音が出ます。Esc または「全音停止」で余韻も止められます。</p>
+      <p>外部鍵盤は「MIDI機器を接続」を押し、入力を許可します。鍵盤の強さとペダルに対応しています。画面とPCでは「打鍵の強さ」で調整します。</p>
+      <p>「MIDIを開く」で標準MIDIファイル（形式0・1、4 MiBまで）を読み込みます。ファイルは送信されません。全パートを鐘の音色で演奏し、楽器の指定やピッチベンドには対応していません。</p>
+    </div>
     <h3>モードを選ぶ</h3>
     <p>上の金色のボタンが現在のモードです。「除夜の鐘」は百八回まで、「自由撞き」は何回でも。回数の横にある矢印で、そのモードだけをリセットできます。</p>
     <h3>綱をつかむ</h3>
@@ -254,8 +320,9 @@
   <section id="confirm" hidden><p id="resetText"></p><button class="primary" id="yes">リセットする</button><button class="minor" id="no">キャンセル</button></section>
 </dialog>
 <script src="physics.js"></script><script src="mountains.js"></script><script src="sound.js"></script><script src="depth.js"></script><script src="instruments.js"></script><script src="acoustic.js?v=bell-2"></script><script src="scene.js?v=bell-2"></script>
-<script src="compare.js?v=bell-2"></script>
-<script src="arcade.js?v=bell-2"></script>
-<script src="game.js?v=bell-2"></script>
+<script src="smf.js?v=bell-3"></script>
+<script src="voices.js?v=bell-3"></script>
+<script src="midi.js?v=bell-3"></script>
+<script src="game.js?v=bell-3"></script>
 </body>
 </html>

@@ -1,0 +1,226 @@
+/* A keyboard deck and a separate input section, contained in the stage. */
+#midiPanel{
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y;
+  background:radial-gradient(ellipse at 27% 23%,#44516944,transparent 44%),
+    linear-gradient(180deg,#09131fea,#081523de 45%,#070e16 83%),url('sky.webp') center 30%/cover;
+  font-variant-numeric:tabular-nums;
+}
+.midiDesk{
+  width:min(1240px,100%);margin:auto;height:100%;
+  padding:clamp(12px,3.6vh,42px) max(3.1vw,env(safe-area-inset-right)) max(13px,env(safe-area-inset-bottom)) max(3.1vw,env(safe-area-inset-left));
+  display:grid;grid-template-rows:minmax(214px,1fr) auto clamp(184px,30vh,340px) auto;
+  gap:clamp(12px,2.15vh,24px);
+}
+.midiTop,.midiDisplay,.midiReading,.midiPort,.midiActions,.midiFileInfo,.midiGuide,.midiOctave{display:flex;align-items:center}
+.midiTop{justify-content:space-between;gap:18px;min-width:0}
+.midiDisplay{min-width:0;flex:1;gap:clamp(12px,2vw,36px)}
+.midiBell{
+  position:relative;width:min(23vw,34vh,324px);flex:none;aspect-ratio:1;
+  display:grid;place-items:center;
+}
+.midiBell::before{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,#ffd58561,transparent);opacity:.26;transition:opacity .5s}
+.midiBell svg{position:absolute;inset:0;stroke:#e5bf785c;width:100%;height:100%;stroke-width:.62;stroke-linecap:butt}
+.midiBell svg path{fill:#dbbd85;stroke:none}
+.midiBell img{position:absolute;width:86%;height:86%;object-fit:contain;filter:drop-shadow(0 12px 14px #030910a6);transition:filter .4s}
+#midiPanel.sounding .midiBell::before{opacity:1;transition-duration:.08s}
+#midiPanel.sounding .midiBell img{filter:drop-shadow(0 1px 22px #ffbb5366) brightness(1.12);transition-duration:.1s}
+.midiDial{white-space:nowrap;min-width:0}
+.midiDial h2{font-size:clamp(21px,2.15vw,34px);color:#f7e7ca;letter-spacing:.14em}
+.midiReading{color:#ffe0a5;gap:12px;margin:13px 0;align-items:baseline}
+#midiNote{font:normal clamp(35px,4.6vw,70px)/1.15 Georgia,serif}
+#midiPitch{font-size:clamp(13px,1.2vw,17px);color:#f3dec0}
+#midiState,#midiDevice,.midiFileInfo,.midiGuide{font-size:14px;color:#c0d1e3}
+.midiSources{
+  width:42%;max-width:478px;min-width:360px;
+  border-block:1px solid #e8cea250;
+}
+.midiSources button,.midiTools button{
+  min-height:44px;white-space:nowrap;font-size:15px;font-weight:500;gap:7px;
+  border-radius:9px;padding:0 16px;background:linear-gradient(#23354a,#152638);
+  color:#fff0d7;border:1px solid #c8d9f04d;
+}
+.midiSources button:disabled{opacity:.56;cursor:default}
+.midiSources svg,.midiTools svg{width:19px;height:19px}
+#midiConnect:not(:disabled),#smfPlay:not(:disabled){background:linear-gradient(110deg,#e4b269,#ffe6b8);color:#24170b;border-color:#ffda96}
+#midiConnect.connected{background:#193638;color:#8ef2d9;border-color:#80cbbd}
+.midiPort,.midiFile{padding:clamp(14px,2.2vh,25px) 0}
+.midiPort{gap:16px}
+#midiDevice{min-width:0;overflow-wrap:anywhere;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.midiFile{border-top:1px solid #d6b68033}
+.midiActions{gap:9px}
+.midiActions button{flex:1}
+#smfOpen{flex:1.7}
+.midiFileInfo,.midiGuide{justify-content:space-between;gap:12px;font-size:13px}
+.midiFileInfo{margin:12px 0 8px}
+#smfLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#smfTime{flex:none}
+#smfProgress{height:3px;width:100%;border:0;display:block;background:#2d3a4a;accent-color:#f4ce89}
+#smfProgress::-webkit-progress-bar{background:#2d3a4a}
+#smfProgress::-webkit-progress-value{background:#f4ce89}
+.midiTools{display:grid;grid-template-columns:auto 1fr 1fr auto;align-items:center;gap:clamp(16px,3vw,60px);padding-top:clamp(12px,2vh,24px);border-top:1px solid #d6b68060}
+.midiTools label{margin:0;min-width:0;color:#f0e4d2;font-size:14px;gap:0}
+.midiTools input{min-width:0;width:100%}
+.midiOctave{text-align:center;gap:12px;justify-content:space-between}
+.midiOctave button{font-size:21px;width:43px;padding:0}
+.midiOctave button:disabled{opacity:.38;cursor:default}
+.midiOctave span,.midiOctave b{display:block;white-space:nowrap}
+.midiOctave span{font-size:12px;letter-spacing:.08em;color:#c4d2e4}
+.midiOctave b{font-size:16px;font-weight:500;color:#ffdaa3}
+#midiPanic{background:#301e22;border-color:#c677628a;color:#ffcebb}
+#piano{
+  touch-action:none;position:relative;isolation:isolate;min-height:0;
+  border-top:4px solid #8b372f;border-radius:5px 5px 10px 10px;
+  box-shadow:0 -5px 0 #241e18,0 -6px 0 #b59462,0 10px 14px #0008;
+  background:#161311;-webkit-touch-callout:none;
+}
+#piano .pianoKey{
+  border:0;padding:0;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;
+  position:absolute;top:0;touch-action:none;gap:6px;scale:1;
+  width:calc(100% / var(--white));left:calc(100% * var(--pos) / var(--white));
+  color:#554532;height:100%;line-height:1.3;
+  background:linear-gradient(180deg,#b6a994,#e8e2d5 8%,#f8f5eb 80%,#fffbed 97%,#c4bbaa);
+  border-radius:0 0 6px 6px;
+  box-shadow:inset 1px 0 1px #2c231d,inset -1px 0 1px #4b3e30,inset 0 -7px 1px #867d6a;
+}
+#piano .pianoKey:focus-visible{outline-offset:-5px;outline-color:#cb8431}
+#piano .ebony{
+  z-index:1;transform:translateX(-50%);width:calc(62% / var(--white));height:61%;
+  background:linear-gradient(90deg,#0c0c0e,#343333 8%,#191d24 14% 84%,#333438 88%,#111218);
+  color:#e8d7b8;box-shadow:inset 0 -8px 2px #050506,inset 0 -10px 0 #44454a,1px 5px 5px #0007;
+  border-radius:0 0 5px 5px;
+}
+#piano .ivory.sounding{height:calc(100% - 3px);background:linear-gradient(#b3803b,#f6cd85 30%,#ffde93 84%,#fff5cc);box-shadow:inset 0 0 0 1px #725121,inset 0 -3px 0 #9c6d32}
+#piano .ebony.sounding{height:60%;background:linear-gradient(#614320,#cc873e);color:white;box-shadow:inset 0 -6px 0 #4b311a,1px 4px 4px #0007}
+#piano span{font:16px Georgia,serif}
+#piano kbd{font:13px/1.5 system-ui,sans-serif;border:1px solid #9e8a675c;border-radius:4px;min-width:22px}
+#piano .ivory{padding-bottom:clamp(16px,2.6vh,34px)}
+#piano .ebony{padding-bottom:18px}
+.midiGuide{padding-bottom:4px;line-height:1.4}
+#touchHint{display:none}
+#voiceCount{color:#efd19e;white-space:nowrap}
+@media(hover:hover){
+  #midiPanel button:not(:disabled):not(.pianoKey):hover{border-color:#ffe1a1;filter:brightness(1.1)}
+  #piano .pianoKey:hover:not(.sounding){filter:brightness(.96)}
+}
+@media(pointer:coarse){
+  #piano kbd,#keyHint{display:none}
+  #touchHint{display:block}
+}
+@media(max-width:1000px){
+  .midiDesk{gap:14px;padding-top:18px}
+  .midiBell{width:min(20vw,30vh)}
+  .midiDisplay{gap:12px}
+  .midiReading{margin:10px 0;flex-wrap:wrap;gap:6px}
+  #midiNote{font-size:38px}
+  .midiSources{min-width:320px}
+  .midiSources button,.midiTools button{font-size:14px;padding:0 10px}
+  .midiTools{gap:16px}
+  .midiTools label,.midiTools output,.midiGuide,#midiState,#midiDevice{font-size:13px}
+  .midiOctave{gap:6px}
+  .midiOctave button{width:36px;font-size:18px}
+}
+@media(max-width:800px) and (min-height:541px){
+  .midiDesk{grid-template-rows:minmax(300px,1fr) auto clamp(144px,24vh,260px) auto;gap:14px;padding:10px 14px max(10px,env(safe-area-inset-bottom))}
+  .midiTop{display:grid;grid-template-rows:1fr auto;grid-template-columns:minmax(0,1fr);gap:8px}
+  .midiDisplay,.midiSources{width:100%;min-width:0;max-width:540px;justify-self:center}
+  .midiDisplay{justify-content:center;gap:6vw}
+  .midiBell{width:min(38vw,20vh,222px)}
+  .midiDial{min-width:159px}
+  .midiDial h2{font-size:22px}
+  .midiReading{margin:6px 0;gap:9px}
+  #midiNote{font-size:33px}
+  #midiPitch{font-size:13px}
+  .midiSources{border-bottom:none}
+  .midiActions{gap:6px}
+  .midiFile,.midiPort{padding:11px 0;gap:10px}
+  .midiFile{padding-bottom:0}
+  .midiFileInfo{margin:8px 0 5px;font-size:12px}
+  .midiTools{
+    grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:10px 19px;
+    border:0;padding:0;
+  }
+  .midiOctave{gap:4px;justify-content:space-between}
+  .midiOctave button{padding:0;width:37px}
+  .midiOctave span{font-size:11px;letter-spacing:0}
+  .midiOctave b{font-size:14px}
+  .midiTools button,.midiSources button{min-height:41px}
+  #midiPanic{grid-row:1;grid-column:2}
+  .midiTools label{font-size:13px}
+  .midiTools output{font-size:13px}
+  .midiTools input[type=range]{height:25px}
+  .midiGuide{font-size:12px}
+  #keyHint{font-size:0}
+  #keyHint::before{content:"A 〜 K で演奏　 Z・X で移調";font-size:12px}
+}
+@media(max-width:800px) and (min-height:541px) and (max-height:750px){
+  .midiDesk{grid-template-rows:minmax(229px,1fr) auto clamp(117px,22vh,152px) auto;gap:10px;padding:5px 11px max(6px,env(safe-area-inset-bottom))}
+  .midiBell{width:clamp(88px,16.4vh,128px)}
+  .midiTop{gap:4px}
+  .midiDisplay{gap:5vw}
+  .midiDial h2{font-size:18px}
+  .midiReading{margin:3px 0}
+  #midiNote{font-size:26px}
+  #midiState,#midiDevice,.midiFileInfo,.midiGuide{font-size:11px}
+  .midiSources button,.midiTools button{min-height:34px;font-size:13px;gap:5px;padding:0 8px}
+  .midiPort,.midiFile{padding:7px 0}
+  .midiFile{padding-bottom:0}
+  .midiFileInfo{margin:5px 0}
+  .midiTools{gap:4px 11px}
+  .midiTools label,.midiTools output{font-size:12px}
+  .midiTools input[type=range]{height:22px;margin:0}
+  .midiOctave button{width:31px}
+  .midiOctave span{font-size:10px}
+  .midiOctave b{font-size:12px}
+  #piano kbd{font-size:11px}
+  #piano .pianoKey{gap:4px;padding-bottom:12px}
+  #piano span{font-size:14px}
+}
+@media(max-height:540px){
+  .midiDesk{grid-template-rows:minmax(113px,1fr) auto minmax(90px,38vh);gap:10px;padding-block:5px max(8px,env(safe-area-inset-bottom))}
+  .midiTop{gap:10px}
+  .midiSources{min-width:0;width:48%;border:0}
+  .midiPort,.midiFile{padding:5px 0;gap:6px}
+  .midiFileInfo{margin:4px 0 2px;font-size:10px}
+  .midiDisplay{gap:8px}
+  .midiBell{width:clamp(90px,28vh,165px)}
+  .midiDial h2{font-size:17px}
+  .midiReading{margin:5px 0;gap:6px}
+  #midiNote{font-size:25px}
+  #midiPitch{font-size:12px}
+  .midiTools{gap:12px;border:0;padding:0}
+  .midiTools label,.midiTools output,#midiDevice,#midiState{font-size:11px;line-height:1.3}
+  .midiTools input[type=range]{height:23px;margin:0}
+  .midiSources button,.midiTools button{min-height:33px;padding:0 6px;gap:4px;font-size:12px;border-radius:6px}
+  .midiSources svg,.midiTools svg{width:15px;height:15px}
+  .midiActions{gap:4px}
+  .midiOctave span,.midiGuide{display:none}
+  .midiOctave b{font-size:12px}
+  .midiOctave button{width:30px;min-height:33px}
+  #piano .pianoKey{gap:2px;padding-bottom:13px}
+  #piano kbd{font-size:11px;line-height:1.3}
+  #piano span{font-size:13px}
+}
+@media(max-width:645px) and (max-height:540px){
+  .midiBell,.midiTools svg,.midiSources svg{display:none}
+  .midiDisplay{justify-content:center}
+  .midiSources{width:55%}
+  .midiTools{gap:7px}
+  .midiTools label,.midiTools output{font-size:10px}
+  .midiOctave{gap:3px}
+}
+@media(prefers-reduced-motion:reduce){
+  .midiBell::before,.midiBell img{transition:none}
+}
+@media(max-width:800px) and (min-height:541px) and (max-height:605px){
+  .midiDesk{grid-template-rows:minmax(222px,1fr) auto minmax(103px,20vh) auto;gap:8px}
+  .midiTools label{min-height:41px}
+  .midiGuide{padding:0;line-height:1.2}
+}
+@media(max-height:330px){
+  .midiDesk{gap:7px;padding-block:4px;grid-template-rows:113px auto minmax(85px,1fr)}
+  .midiTools label{min-height:40px}
+}
+@media(max-width:700px) and (pointer:fine){
+  #keyHint{font-size:0}
+  #keyHint::before{content:"A 〜 K で演奏　 Z・X で移調";font-size:12px}
+}
